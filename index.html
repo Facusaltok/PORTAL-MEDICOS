@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal de Médicos Auditores</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -36,7 +37,6 @@
       .print-only { display: block !important; }
       .print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -53,6 +53,13 @@
   <div id="modal-container" class="no-print"></div>
 
   <script>
+    // =========================================================================
+    // CONFIGURACIÓN SUPABASE
+    // =========================================================================
+    const SUPABASE_URL = 'https://qsfsnbhmdmzulzypsciq.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rOD1auRH2kAivhx1xRtmOg_5PJmqEum';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
     // =========================================================================
     // ICONOS SVG (Estilo Lucide)
     // =========================================================================
@@ -84,7 +91,7 @@
     };
 
     // =========================================================================
-    // DATOS INICIALES (Argentina) & ESTADO PERSISTENTE
+    // DATOS INICIALES (Argentina) & ESTADO PERSISTENTE (Respaldo local)
     // =========================================================================
     const STORAGE_KEY = 'portal_medicos_auditores_v1';
 
@@ -145,141 +152,10 @@
             { id: 'h-3', dia: 'Viernes', desde: '09:00', hasta: '13:00', modalidad: 'remoto' }
           ],
           observaciones: 'Referente de auditoría de internaciones de alta complejidad en CABA.'
-        },
-        {
-          id: 'med-2',
-          nombre: 'Lucía',
-          apellido: 'Pereyra',
-          dni: '31209874',
-          fechaNacimiento: '1985-11-22',
-          telefono: '221-489-3312',
-          email: 'l.pereyra@auditoria.gob.ar',
-          domicilio: 'Calle 50 Nº 820, La Plata, Bs. As.',
-          matriculaNacional: '132450',
-          matriculaProvincial: '112340',
-          especialidadId: 'esp-3',
-          dependenciaId: 'dep-2',
-          categoriaId: 'cat-4',
-          fechaIngreso: '2019-08-15',
-          titulo: 'Médica Especialista en Medicina del Trabajo',
-          estado: 'activo',
-          accesoEstado: 'activo',
-          foto: null,
-          atencionModalidad: 'presencial',
-          atencionSede: 'Delegación La Plata - Planta Baja',
-          horarios: [
-            { id: 'h-4', dia: 'Martes', desde: '08:00', hasta: '14:00', modalidad: 'presencial' },
-            { id: 'h-5', dia: 'Jueves', desde: '08:00', hasta: '14:00', modalidad: 'presencial' }
-          ],
-          observaciones: 'Coordina juntas médicas laborales de la zona sur de GBA y La Plata.'
-        },
-        {
-          id: 'med-3',
-          nombre: 'Martín',
-          apellido: 'Gómez Roldán',
-          dni: '26987412',
-          fechaNacimiento: '1978-02-09',
-          telefono: '351-678-9021',
-          email: 'm.gomez@auditoria.gob.ar',
-          domicilio: 'Bv. Chacabuco 412, Córdoba Capital',
-          matriculaNacional: '108734',
-          matriculaProvincial: '32190',
-          especialidadId: 'esp-2',
-          dependenciaId: 'dep-3',
-          categoriaId: 'cat-1',
-          fechaIngreso: '2016-06-01',
-          titulo: 'Médico Traumatólogo',
-          estado: 'activo',
-          accesoEstado: 'sin_acceso',
-          foto: null,
-          atencionModalidad: 'presencial',
-          atencionSede: 'Regional Córdoba - Oficina 204',
-          horarios: [
-            { id: 'h-6', dia: 'Lunes', desde: '09:00', hasta: '15:00', modalidad: 'presencial' },
-            { id: 'h-7', dia: 'Miércoles', desde: '09:00', hasta: '15:00', modalidad: 'presencial' }
-          ],
-          observaciones: 'Falta habilitar su usuario de acceso al portal.'
-        },
-        {
-          id: 'med-4',
-          nombre: 'Tomás',
-          apellido: 'Echeverría',
-          dni: '35678123',
-          fechaNacimiento: '1990-07-30',
-          telefono: '341-552-1199',
-          email: 't.echeverria@auditoria.gob.ar',
-          domicilio: 'Córdoba 1850, Rosario, Santa Fe',
-          matriculaNacional: '',
-          matriculaProvincial: '28741',
-          especialidadId: 'esp-4',
-          dependenciaId: 'dep-4',
-          categoriaId: 'cat-2',
-          fechaIngreso: '2025-11-10',
-          titulo: 'Médico Cardiólogo',
-          estado: 'pendiente',
-          accesoEstado: 'pendiente',
-          foto: null,
-          atencionModalidad: 'remoto',
-          atencionSede: '',
-          horarios: [],
-          observaciones: 'Pendiente de carga de matrícula nacional y confirmación de franjas horarias.'
-        },
-        {
-          id: 'med-5',
-          nombre: 'Valeria',
-          apellido: 'Benítez',
-          dni: '29345678',
-          fechaNacimiento: '1982-09-12',
-          telefono: '261-445-6722',
-          email: 'v.benitez@auditoria.gob.ar',
-          domicilio: 'Aristides Villanueva 310, Mendoza',
-          matriculaNacional: '121908',
-          matriculaProvincial: '14562',
-          especialidadId: 'esp-5',
-          dependenciaId: 'dep-5',
-          categoriaId: 'cat-3',
-          fechaIngreso: '2021-04-05',
-          titulo: 'Médica Psiquiatra',
-          estado: 'activo',
-          accesoEstado: 'sin_acceso',
-          foto: null,
-          atencionModalidad: 'mixta',
-          atencionSede: 'Delegación Mendoza - Anexo B',
-          horarios: [
-            { id: 'h-8', dia: 'Jueves', desde: '10:00', hasta: '16:00', modalidad: 'presencial' }
-          ],
-          observaciones: 'Interconsultora para licencias psiquiátricas prolongadas.'
-        },
-        {
-          id: 'med-6',
-          nombre: 'Federico',
-          apellido: 'Navarro',
-          dni: '24112233',
-          fechaNacimiento: '1974-01-19',
-          telefono: '11-4099-7765',
-          email: 'f.navarro@auditoria.gob.ar',
-          domicilio: '',
-          matriculaNacional: '98421',
-          matriculaProvincial: '',
-          especialidadId: 'esp-7',
-          dependenciaId: 'dep-1',
-          categoriaId: 'cat-2',
-          fechaIngreso: '2015-02-01',
-          titulo: '',
-          estado: 'inactivo',
-          accesoEstado: 'sin_acceso',
-          foto: null,
-          atencionModalidad: 'presencial',
-          atencionSede: '',
-          horarios: [],
-          observaciones: 'Baja temporal por licencia extraordinaria desde octubre 2026.'
         }
       ],
       historial: [
-        { id: 'his-1', medicoId: 'med-1', medicoNombre: 'Dr. Santiago Morales', usuario: 'Lic. Mariana Fernández', fecha: '2026-12-30 14:22', accion: 'Actualizó horarios de atención (Viernes remoto)' },
-        { id: 'his-2', medicoId: 'med-4', medicoNombre: 'Dr. Tomás Echeverría', usuario: 'Lic. Mariana Fernández', fecha: '2026-12-28 10:05', accion: 'Creó solicitud de acceso al portal (Pendiente)' },
-        { id: 'his-3', medicoId: 'med-2', medicoNombre: 'Dra. Lucía Pereyra', usuario: 'Dr. Santiago Morales', fecha: '2026-12-27 16:48', accion: 'Actualizó datos de sede en Delegación La Plata' },
-        { id: 'his-4', medicoId: 'med-6', medicoNombre: 'Dr. Federico Navarro', usuario: 'Lic. Mariana Fernández', fecha: '2026-12-20 09:30', accion: 'Cambió estado de ficha a Inactivo' }
+        { id: 'his-1', medicoId: 'med-1', medicoNombre: 'Dr. Santiago Morales', usuario: 'Lic. Mariana Fernández', fecha: '2026-12-30 14:22', accion: 'Actualizó horarios de atención (Viernes remoto)' }
       ]
     };
 
@@ -307,15 +183,16 @@
     const state = {
       db: loadData(),
       auth: {
-        loggedIn: true, // Inicia autenticado en demo o puede cerrar sesión
-        rol: 'administrador', // 'administrador' | 'medico'
-        usuarioNombre: 'Lic. Mariana Fernández',
-        usuarioEmail: 'm.fernandez@auditoria.gob.ar',
-        medicoId: 'med-1' // ficha asociada cuando se cambia a rol 'medico'
+        loggedIn: false,
+        useSupabase: false, // true cuando hay sesión real de Supabase Auth
+        rol: 'administrador',
+        usuarioNombre: 'Invitado',
+        usuarioEmail: '',
+        medicoId: 'med-1'
       },
-      route: '/panel', // '/login', '/recuperar', '/cambiar-password', '/panel', '/medicos', '/medicos/nuevo', '/medicos/:id', '/mi-ficha', '/admin/usuarios', '/admin/dependencias', '/admin/catalogos'
+      route: '/login',
       selectedMedicoId: 'med-1',
-      activeTab: 'personales', // 'personales' | 'profesionales' | 'horarios' | 'observaciones' | 'acceso' | 'historial'
+      activeTab: 'personales',
       sidebarOpen: false,
       printMode: false,
       filters: {
@@ -326,6 +203,114 @@
         completitud: ''
       }
     };
+
+    // =========================================================================
+    // CAPA DE SINCRONIZACIÓN SUPABASE
+    // =========================================================================
+    function mapMedicoFromDB(row, horarios = []) {
+      return {
+        id: row.id,
+        nombre: row.nombre,
+        apellido: row.apellido,
+        dni: row.dni,
+        fechaNacimiento: row.fecha_nacimiento || '',
+        telefono: row.telefono || '',
+        email: row.email,
+        domicilio: row.domicilio || '',
+        matriculaNacional: row.matricula_nacional || '',
+        matriculaProvincial: row.matricula_provincial || '',
+        especialidadId: row.especialidad_id || '',
+        dependenciaId: row.dependencia_id || '',
+        categoriaId: row.categoria_id || '',
+        fechaIngreso: row.fecha_ingreso || '',
+        titulo: row.titulo || '',
+        estado: row.estado,
+        accesoEstado: row.acceso_estado,
+        foto: row.foto || null,
+        atencionModalidad: row.atencion_modalidad || 'presencial',
+        atencionSede: row.atencion_sede || '',
+        observaciones: row.observaciones || '',
+        horarios
+      };
+    }
+
+    function mapMedicoToDB(m) {
+      return {
+        id: m.id,
+        nombre: m.nombre,
+        apellido: m.apellido,
+        dni: m.dni,
+        fecha_nacimiento: m.fechaNacimiento || null,
+        telefono: m.telefono || '',
+        email: m.email,
+        domicilio: m.domicilio || '',
+        matricula_nacional: m.matriculaNacional || '',
+        matricula_provincial: m.matriculaProvincial || '',
+        especialidad_id: m.especialidadId || null,
+        dependencia_id: m.dependenciaId || null,
+        categoria_id: m.categoriaId || null,
+        fecha_ingreso: m.fechaIngreso || null,
+        titulo: m.titulo || '',
+        estado: m.estado,
+        acceso_estado: m.accesoEstado,
+        foto: m.foto || null,
+        atencion_modalidad: m.atencionModalidad || 'presencial',
+        atencion_sede: m.atencionSede || '',
+        observaciones: m.observaciones || '',
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    async function syncFromSupabase() {
+      const [deps, esps, cats, meds, hors, usrs, his] = await Promise.all([
+        sb.from('dependencias').select('*').order('nombre'),
+        sb.from('especialidades').select('*').order('nombre'),
+        sb.from('categorias').select('*').order('nombre'),
+        sb.from('medicos').select('*').order('apellido'),
+        sb.from('horarios_atencion').select('*'),
+        sb.from('usuarios_portal').select('*').order('created_at', { ascending: false }),
+        sb.from('historial_medicos').select('*').order('created_at', { ascending: false }).limit(50)
+      ]);
+
+      const err = [deps, esps, cats, meds, hors, usrs, his].find(r => r.error)?.error;
+      if (err) {
+        toast(`Supabase: ${err.message}`, 'error');
+        return false;
+      }
+
+      const horariosPorMedico = {};
+      (hors.data || []).forEach(h => {
+        horariosPorMedico[h.medico_id] = horariosPorMedico[h.medico_id] || [];
+        horariosPorMedico[h.medico_id].push(h);
+      });
+
+      state.db = {
+        dependencias: deps.data || [],
+        especialidades: esps.data || [],
+        categorias: cats.data || [],
+        medicos: (meds.data || []).map(row => mapMedicoFromDB(row, horariosPorMedico[row.id] || [])),
+        usuarios: (usrs.data || []).map(u => ({
+          id: u.id,
+          nombre: u.nombre,
+          email: u.email,
+          rol: u.rol,
+          estado: u.estado,
+          medicoId: u.medico_id,
+          ultimoAcceso: u.ultimo_acceso
+        })),
+        historial: (his.data || []).map(h => ({
+          id: h.id,
+          medicoId: h.medico_id,
+          medicoNombre: h.medico_nombre,
+          usuario: h.usuario,
+          fecha: h.fecha,
+          accion: h.accion
+        }))
+      };
+      saveData();
+      render();
+      return true;
+    }
 
     // =========================================================================
     // UTILIDADES Y HELPERS
@@ -358,18 +343,31 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function addHistorial(medicoId, accion) {
+    async function addHistorial(medicoId, accion) {
       const m = state.db.medicos.find(x => x.id === medicoId);
       const medicoNombre = m ? `Dr/a. ${m.nombre} ${m.apellido}` : 'Sistema';
-      state.db.historial.unshift({
+      const entry = {
         id: 'his-' + Date.now(),
         medicoId,
         medicoNombre,
         usuario: state.auth.usuarioNombre,
         fecha: nowFormatted(),
         accion
-      });
+      };
+      state.db.historial.unshift(entry);
       saveData();
+
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('historial_medicos').insert({
+          id: entry.id,
+          medico_id: entry.medicoId,
+          medico_nombre: entry.medicoNombre,
+          usuario: entry.usuario,
+          fecha: entry.fecha,
+          accion: entry.accion
+        });
+        if (error) console.warn('Error guardando historial en Supabase:', error.message);
+      }
     }
 
     function getDepNombre(id) {
@@ -378,10 +376,6 @@
 
     function getEspNombre(id) {
       return state.db.especialidades.find(e => e.id === id)?.nombre || 'Sin asignar';
-    }
-
-    function getCatNombre(id) {
-      return state.db.categorias.find(c => c.id === id)?.nombre || 'Sin categoría';
     }
 
     function initials(nombre, apellido) {
@@ -420,7 +414,7 @@
         el.style.opacity = '0';
         el.style.transition = 'opacity 0.25s ease';
         setTimeout(() => el.remove(), 250);
-      }, 3200);
+      }, 3500);
     }
 
     function openConfirm({ title, message, confirmText = 'Confirmar', danger = false, onConfirm }) {
@@ -489,7 +483,7 @@
     }
 
     // =========================================================================
-    // NAVEGACIÓN Y CAMBIO DE ROL
+    // NAVEGACIÓN, AUTH Y CAMBIO DE ROL
     // =========================================================================
     function navigate(route, params = {}) {
       if (params.medicoId) state.selectedMedicoId = params.medicoId;
@@ -497,7 +491,6 @@
       state.printMode = false;
       state.sidebarOpen = false;
 
-      // Control básico de permisos
       if (route.startsWith('/admin') && state.auth.rol !== 'administrador') {
         toast('Acceso restringido solo para Administradores.', 'error');
         state.route = '/panel';
@@ -509,23 +502,32 @@
     }
 
     function switchRole(newRol) {
+      if (state.auth.useSupabase) {
+        toast('En sesión real de Supabase, el rol lo define la base de datos.', 'info');
+        render();
+        return;
+      }
       state.auth.rol = newRol;
       if (newRol === 'administrador') {
         state.auth.usuarioNombre = 'Lic. Mariana Fernández';
         state.auth.usuarioEmail = 'm.fernandez@auditoria.gob.ar';
-        toast('Rol cambiado a Administrador (acceso completo).', 'info');
+        toast('Modo demo: Administrador.', 'info');
       } else {
         state.auth.usuarioNombre = 'Dr. Santiago Morales';
         state.auth.usuarioEmail = 's.morales@auditoria.gob.ar';
-        state.auth.medicoId = 'med-1';
-        toast('Rol cambiado a Médico Auditor.', 'info');
+        state.auth.medicoId = state.db.medicos[0]?.id || 'med-1';
+        toast('Modo demo: Médico Auditor.', 'info');
         if (state.route.startsWith('/admin')) state.route = '/mi-ficha';
       }
       render();
     }
 
-    function logout() {
+    async function logout() {
+      if (state.auth.useSupabase) {
+        await sb.auth.signOut();
+      }
       state.auth.loggedIn = false;
+      state.auth.useSupabase = false;
       state.route = '/login';
       toast('Sesión cerrada correctamente.', 'info');
       render();
@@ -533,6 +535,7 @@
 
     function loginDemo(rol) {
       state.auth.loggedIn = true;
+      state.auth.useSupabase = false;
       state.auth.rol = rol;
       if (rol === 'administrador') {
         state.auth.usuarioNombre = 'Lic. Mariana Fernández';
@@ -541,11 +544,52 @@
       } else {
         state.auth.usuarioNombre = 'Dr. Santiago Morales';
         state.auth.usuarioEmail = 's.morales@auditoria.gob.ar';
-        state.auth.medicoId = 'med-1';
+        state.auth.medicoId = state.db.medicos[0]?.id || 'med-1';
         state.route = '/mi-ficha';
       }
-      toast(`Bienvenido/a, ${state.auth.usuarioNombre}.`, 'success');
+      toast(`Modo demo local activo (${state.auth.usuarioNombre}).`, 'info');
       render();
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pass').value;
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        toast(`Error de acceso: ${error.message}`, 'error');
+        return;
+      }
+
+      const { data: perfil } = await sb
+        .from('usuarios_portal')
+        .select('*')
+        .eq('auth_user_id', data.user.id)
+        .maybeSingle();
+
+      state.auth.loggedIn = true;
+      state.auth.useSupabase = true;
+      state.auth.usuarioEmail = data.user.email;
+      state.auth.usuarioNombre = perfil?.nombre || data.user.email;
+      state.auth.rol = perfil?.rol || 'medico';
+      state.auth.medicoId = perfil?.medico_id || null;
+      state.route = state.auth.rol === 'administrador' ? '/panel' : '/mi-ficha';
+
+      await syncFromSupabase();
+      toast(`Conectado a Supabase como ${state.auth.usuarioNombre}.`, 'success');
+    }
+
+    async function handleRecuperarSubmit(e) {
+      e.preventDefault();
+      const email = e.target.querySelector('input[type="email"]').value.trim();
+      const { error } = await sb.auth.resetPasswordForEmail(email);
+      if (error) {
+        toast(`Error: ${error.message}`, 'error');
+        return;
+      }
+      toast('Enlace de recuperación enviado a tu correo.', 'success');
+      navigate('/login');
     }
 
     // =========================================================================
@@ -560,12 +604,12 @@
                 ${Icons.shield}
               </div>
               <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Portal de Médicos Auditores</h1>
-              <p class="text-sm text-slate-400 mt-1">Gestión institucional de padrón y fichas</p>
+              <p class="text-sm text-slate-400 mt-1">Conectado a Supabase • Gestión institucional</p>
             </div>
             <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8">
               ${content}
             </div>
-            <p class="text-center text-xs text-slate-500 mt-6">Sistema de Auditoría Médica • Demo interactiva con persistencia local</p>
+            <p class="text-center text-xs text-slate-500 mt-6">Sistema de Auditoría Médica</p>
           </div>
         </div>
       `;
@@ -574,11 +618,11 @@
     function renderLogin() {
       return renderAuthShell(`
         <h2 class="text-lg font-semibold text-slate-900 mb-1">Iniciar sesión</h2>
-        <p class="text-sm text-slate-500 mb-5">Ingresá con tus credenciales institucionales.</p>
+        <p class="text-sm text-slate-500 mb-5">Ingresá con tu usuario registrado en Supabase Auth.</p>
         <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Correo electrónico</label>
-            <input type="email" id="login-email" required placeholder="usuario@auditoria.gob.ar" value="m.fernandez@auditoria.gob.ar"
+            <input type="email" id="login-email" required placeholder="usuario@auditoria.gob.ar"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" />
           </div>
           <div>
@@ -586,7 +630,7 @@
               <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide">Contraseña</label>
               <button type="button" onclick="navigate('/recuperar')" class="text-xs font-medium text-slate-600 hover:text-slate-900 underline">¿Olvidaste tu contraseña?</button>
             </div>
-            <input type="password" id="login-pass" required value="••••••••"
+            <input type="password" id="login-pass" required placeholder="••••••••"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" />
           </div>
           <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm">
@@ -594,34 +638,24 @@
           </button>
         </form>
         <div class="mt-6 pt-5 border-t border-slate-200">
-          <p class="text-xs font-medium text-slate-500 text-center mb-3">Acceso rápido de demostración</p>
+          <p class="text-xs font-medium text-slate-500 text-center mb-3">Probar sin conexión (modo local)</p>
           <div class="grid grid-cols-2 gap-2.5">
             <button onclick="loginDemo('administrador')" class="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold transition">
-              Administrador
+              Demo Admin
             </button>
             <button onclick="loginDemo('medico')" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition">
-              Médico Auditor
+              Demo Médico
             </button>
           </div>
         </div>
       `);
     }
 
-    function handleLoginSubmit(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.toLowerCase();
-      if (email.includes('morales') || email.includes('medico')) {
-        loginDemo('medico');
-      } else {
-        loginDemo('administrador');
-      }
-    }
-
     function renderRecuperar() {
       return renderAuthShell(`
         <h2 class="text-lg font-semibold text-slate-900 mb-1">Recuperar contraseña</h2>
         <p class="text-sm text-slate-500 mb-5">Te enviaremos un enlace seguro a tu correo institucional para restablecer tu clave.</p>
-        <form onsubmit="event.preventDefault(); toast('Enlace de recuperación enviado (simulación).', 'success'); navigate('/login');" class="space-y-4">
+        <form onsubmit="handleRecuperarSubmit(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Correo electrónico</label>
             <input type="email" required placeholder="usuario@auditoria.gob.ar"
@@ -668,7 +702,6 @@
             </div>
           </div>
 
-          <!-- KPI Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
               <div class="flex items-center justify-between">
@@ -705,7 +738,6 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Distribución por Dependencia -->
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
               <div class="flex items-center justify-between mb-5">
                 <div>
@@ -727,21 +759,8 @@
                   </div>
                 `).join('')}
               </div>
-
-              <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Completitud promedio de fichas</p>
-                  <p class="text-2xl font-bold text-slate-900 mt-0.5">${promComp}%</p>
-                </div>
-                <div class="flex-1 max-w-xs w-full">
-                  <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full ${promComp >= 80 ? 'bg-emerald-500' : promComp >= 50 ? 'bg-amber-500' : 'bg-rose-500'} rounded-full" style="width: ${promComp}%"></div>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            <!-- Actividad reciente -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
               <h2 class="text-base font-semibold text-slate-900">Últimos Movimientos</h2>
               <p class="text-xs text-slate-500 mb-4">Registro reciente de cambios en fichas</p>
@@ -788,7 +807,6 @@
             </div>
           </div>
 
-          <!-- Filtros -->
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="lg:col-span-2 relative">
               <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">${Icons.search}</span>
@@ -814,7 +832,6 @@
             </select>
           </div>
 
-          <!-- Tabla -->
           <div id="padron-table-wrapper" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             ${renderPadronTableHTML(list)}
           </div>
@@ -916,42 +933,26 @@
 
           <form onsubmit="handleCrearMedico(event)" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre *</label>
-                <input name="nombre" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Apellido *</label>
-                <input name="apellido" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">DNI *</label>
-                <input name="dni" required placeholder="Sin puntos" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email institucional *</label>
-                <input name="email" type="email" required placeholder="nombre@auditoria.gob.ar" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Matrícula Nacional</label>
-                <input name="matriculaNacional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Matrícula Provincial</label>
-                <input name="matriculaProvincial" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Dependencia *</label>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre *</label>
+                <input name="nombre" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Apellido *</label>
+                <input name="apellido" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">DNI *</label>
+                <input name="dni" required placeholder="Sin puntos" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email institucional *</label>
+                <input name="email" type="email" required placeholder="nombre@auditoria.gob.ar" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Matrícula Nacional</label>
+                <input name="matriculaNacional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Matrícula Provincial</label>
+                <input name="matriculaProvincial" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Dependencia *</label>
                 <select name="dependenciaId" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
                   ${state.db.dependencias.map(d => `<option value="${d.id}">${d.nombre}</option>`).join('')}
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Especialidad *</label>
+                </select></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Especialidad *</label>
                 <select name="especialidadId" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
                   ${state.db.especialidades.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('')}
-                </select>
-              </div>
+                </select></div>
             </div>
             <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
               <button type="button" onclick="navigate('/medicos')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
@@ -962,7 +963,7 @@
       `;
     }
 
-    function handleCrearMedico(e) {
+    async function handleCrearMedico(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const id = 'med-' + Date.now();
@@ -990,8 +991,17 @@
         horarios: [],
         observaciones: ''
       };
+
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('medicos').insert(mapMedicoToDB(nuevo));
+        if (error) {
+          toast(`Error al crear en Supabase: ${error.message}`, 'error');
+          return;
+        }
+      }
+
       state.db.medicos.unshift(nuevo);
-      addHistorial(id, 'Creó nueva ficha de médico auditor');
+      await addHistorial(id, 'Creó nueva ficha de médico auditor');
       toast(`Ficha creada para ${nuevo.nombre} ${nuevo.apellido}.`, 'success');
       navigate(`/medicos/${id}`, { medicoId: id, tab: 'personales' });
     }
@@ -1004,9 +1014,7 @@
       if (!m) {
         return `<div class="p-8 bg-white rounded-2xl border border-slate-200 text-center">No se encontró la ficha solicitada.</div>`;
       }
-      if (state.printMode) {
-        return renderFichaHojaPrint(m);
-      }
+      if (state.printMode) return renderFichaHojaPrint(m);
 
       const comp = calcularCompletitud(m);
       const barColor = comp >= 80 ? 'bg-emerald-500' : comp >= 50 ? 'bg-amber-500' : 'bg-rose-500';
@@ -1021,19 +1029,15 @@
 
       return `
         <div class="space-y-5">
-          <!-- Back & Actions -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <button onclick="navigate('${state.route === '/mi-ficha' ? '/panel' : '/medicos'}')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900">
               ${Icons.arrowLeft} ${state.route === '/mi-ficha' ? 'Volver al panel' : 'Volver al padrón'}
             </button>
-            <div class="flex items-center gap-2">
-              <button onclick="state.printMode=true; render();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium shadow-sm">
-                ${Icons.printer} Imprimir Ficha
-              </button>
-            </div>
+            <button onclick="state.printMode=true; render();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium shadow-sm">
+              ${Icons.printer} Imprimir Ficha
+            </button>
           </div>
 
-          <!-- Header Card -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center gap-6">
             <div class="relative shrink-0 self-start">
               ${m.foto
@@ -1051,9 +1055,7 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">${m.apellido}, ${m.nombre}</h1>
                 ${badgeEstado(m.estado)}
               </div>
-              <p class="text-sm text-slate-500 mt-1">
-                ${getEspNombre(m.especialidadId)} • ${getDepNombre(m.dependenciaId)}
-              </p>
+              <p class="text-sm text-slate-500 mt-1">${getEspNombre(m.especialidadId)} • ${getDepNombre(m.dependenciaId)}</p>
               <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600 mt-2">
                 <span><strong>MN:</strong> ${m.matriculaNacional || 'Sin cargar'}</span>
                 <span><strong>MP:</strong> ${m.matriculaProvincial || 'Sin cargar'}</span>
@@ -1070,11 +1072,9 @@
               <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
                 <div class="h-full ${barColor} rounded-full transition-all" style="width:${comp}%"></div>
               </div>
-              <p class="text-[11px] text-slate-500 mt-1.5">${comp >= 80 ? 'Ficha completa' : 'Faltan datos por completar'}</p>
             </div>
           </div>
 
-          <!-- Pestañas -->
           <div class="flex gap-1 overflow-x-auto pb-1 border-b border-slate-200">
             ${tabs.map(t => `
               <button onclick="state.activeTab='${t.id}'; render();"
@@ -1084,7 +1084,6 @@
             `).join('')}
           </div>
 
-          <!-- Contenido de la Pestaña -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
             ${renderTabContent(m)}
           </div>
@@ -1092,18 +1091,34 @@
       `;
     }
 
-    function handleFotoUpload(e, medicoId) {
+    async function handleFotoUpload(e, medicoId) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const m = state.db.medicos.find(x => x.id === medicoId);
-        if (m) {
-          m.foto = reader.result;
-          addHistorial(medicoId, 'Actualizó fotografía de perfil');
-          toast('Foto actualizada correctamente.', 'success');
+      const m = state.db.medicos.find(x => x.id === medicoId);
+      if (!m) return;
+
+      if (state.auth.useSupabase) {
+        const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+        const path = `${medicoId}-${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from('avatars').upload(path, file, { upsert: true });
+        if (!upErr) {
+          const { data: pub } = sb.storage.from('avatars').getPublicUrl(path);
+          m.foto = pub.publicUrl;
+          await sb.from('medicos').update({ foto: m.foto, updated_at: new Date().toISOString() }).eq('id', medicoId);
+          await addHistorial(medicoId, 'Actualizó fotografía de perfil (Storage)');
+          toast('Foto subida a Supabase Storage.', 'success');
           render();
+          return;
         }
+        toast('Bucket "avatars" no disponible; usando copia local.', 'info');
+      }
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        m.foto = reader.result;
+        await addHistorial(medicoId, 'Actualizó fotografía de perfil');
+        toast('Foto actualizada.', 'success');
+        render();
       };
       reader.readAsDataURL(file);
     }
@@ -1216,30 +1231,20 @@
               </div>
 
               <form onsubmit="addHorario(event, '${m.id}')" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Día</label>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Día</label>
                   <select name="dia" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
                     <option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Desde</label>
-                  <input name="desde" type="time" value="08:30" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hasta</label>
-                  <input name="hasta" type="time" value="13:30" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Modalidad</label>
+                  </select></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Desde</label>
+                  <input name="desde" type="time" value="08:30" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Hasta</label>
+                  <input name="hasta" type="time" value="13:30" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Modalidad</label>
                   <select name="modalidad" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
                     <option value="presencial">Presencial</option>
                     <option value="remoto">Remoto</option>
-                  </select>
-                </div>
-                <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
-                  + Agregar
-                </button>
+                  </select></div>
+                <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">+ Agregar</button>
               </form>
             </div>
           </div>
@@ -1250,7 +1255,6 @@
         return `
           <form onsubmit="saveTab(event, '${m.id}', 'observaciones')" class="space-y-4">
             <h2 class="text-base font-semibold text-slate-900">Observaciones internas</h2>
-            <p class="text-xs text-slate-500">Notas administrativas visibles para el equipo de gestión y auditoría.</p>
             <textarea name="observaciones" rows="5" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" placeholder="Escribí observaciones relevantes...">${m.observaciones || ''}</textarea>
             <div class="flex justify-end">
               <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Guardar observaciones</button>
@@ -1273,11 +1277,10 @@
               <div class="flex flex-wrap gap-2">
                 ${m.accesoEstado !== 'activo'
                   ? `<button onclick="gestionarAcceso('${m.id}', 'activar')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Habilitar acceso</button>`
-                  : `<button onclick="toast('Enlace de restablecimiento enviado a ${m.email}', 'info'); addHistorial('${m.id}', 'Envió enlace de reset de contraseña');" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">Resetear contraseña</button>`
+                  : `<button onclick="sb.auth.resetPasswordForEmail('${m.email}').then(()=>toast('Enlace de reset enviado a ${m.email}','info'));" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">Resetear contraseña</button>`
                 }
               </div>
             </div>
-            <p class="text-xs text-slate-500">El médico auditor solo podrá ingresar al portal y editar su ficha personal cuando su acceso se encuentre en estado <strong>Activo</strong>.</p>
           </div>
         `;
       }
@@ -1305,7 +1308,7 @@
       }
     }
 
-    function saveTab(e, medicoId, tab) {
+    async function saveTab(e, medicoId, tab) {
       e.preventDefault();
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) return;
@@ -1313,50 +1316,92 @@
       for (const [k, v] of fd.entries()) {
         m[k] = typeof v === 'string' ? v.trim() : v;
       }
+
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('medicos').upsert(mapMedicoToDB(m));
+        if (error) {
+          toast(`Error al guardar en Supabase: ${error.message}`, 'error');
+          return;
+        }
+      }
+
       const labels = {
         personales: 'Actualizó datos personales',
         profesionales: 'Actualizó datos profesionales',
         atencion: 'Actualizó modalidad y sede de atención',
         observaciones: 'Actualizó observaciones internas'
       };
-      addHistorial(medicoId, labels[tab] || 'Modificó la ficha');
+      await addHistorial(medicoId, labels[tab] || 'Modificó la ficha');
       toast('Cambios guardados correctamente.', 'success');
       render();
     }
 
-    function addHorario(e, medicoId) {
+    async function addHorario(e, medicoId) {
       e.preventDefault();
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) return;
       const fd = new FormData(e.target);
-      m.horarios = m.horarios || [];
-      m.horarios.push({
+      const nuevoH = {
         id: 'h-' + Date.now(),
         dia: fd.get('dia'),
         desde: fd.get('desde'),
         hasta: fd.get('hasta'),
         modalidad: fd.get('modalidad')
-      });
-      addHistorial(medicoId, `Agregó horario (${fd.get('dia')} ${fd.get('desde')}-${fd.get('hasta')})`);
+      };
+
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('horarios_atencion').insert({
+          id: nuevoH.id,
+          medico_id: medicoId,
+          dia: nuevoH.dia,
+          desde: nuevoH.desde,
+          hasta: nuevoH.hasta,
+          modalidad: nuevoH.modalidad
+        });
+        if (error) {
+          toast(`Error al agregar horario: ${error.message}`, 'error');
+          return;
+        }
+      }
+
+      m.horarios = m.horarios || [];
+      m.horarios.push(nuevoH);
+      await addHistorial(medicoId, `Agregó horario (${nuevoH.dia} ${nuevoH.desde}-${nuevoH.hasta})`);
       toast('Horario agregado.', 'success');
       render();
     }
 
-    function deleteHorario(medicoId, horarioId) {
+    async function deleteHorario(medicoId, horarioId) {
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) return;
+
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('horarios_atencion').delete().eq('id', horarioId);
+        if (error) {
+          toast(`Error al eliminar horario: ${error.message}`, 'error');
+          return;
+        }
+      }
+
       m.horarios = m.horarios.filter(h => h.id !== horarioId);
-      addHistorial(medicoId, 'Eliminó un horario de atención');
+      await addHistorial(medicoId, 'Eliminó un horario de atención');
       toast('Horario eliminado.', 'info');
       render();
     }
 
-    function gestionarAcceso(medicoId, accion) {
+    async function gestionarAcceso(medicoId, accion) {
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) return;
       if (accion === 'activar') {
         m.accesoEstado = 'activo';
-        addHistorial(medicoId, 'Habilitó el acceso al portal');
+        if (state.auth.useSupabase) {
+          const { error } = await sb.from('medicos').update({ acceso_estado: 'activo' }).eq('id', medicoId);
+          if (error) {
+            toast(`Error en Supabase: ${error.message}`, 'error');
+            return;
+          }
+        }
+        await addHistorial(medicoId, 'Habilitó el acceso al portal');
         toast('Acceso al portal habilitado correctamente.', 'success');
       }
       render();
@@ -1424,29 +1469,21 @@
     function renderAdminUsuarios() {
       return `
         <div class="space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Gestión de Usuarios</h1>
-              <p class="text-sm text-slate-500">Cuentas habilitadas, roles y permisos del portal.</p>
-            </div>
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Gestión de Usuarios</h1>
+            <p class="text-sm text-slate-500">Cuentas habilitadas, roles y permisos del portal.</p>
           </div>
 
           <form onsubmit="addUsuario(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo *</label>
-              <input name="nombre" required placeholder="Dr. Juan Pérez" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
-              <input name="email" type="email" required placeholder="j.perez@auditoria.gob.ar" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Rol</label>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo *</label>
+              <input name="nombre" required placeholder="Dr. Juan Pérez" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+              <input name="email" type="email" required placeholder="j.perez@auditoria.gob.ar" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Rol</label>
               <select name="rol" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                 <option value="medico">Médico Auditor</option>
                 <option value="administrador">Administrador</option>
-              </select>
-            </div>
+              </select></div>
             <button type="submit" class="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">+ Crear usuario</button>
           </form>
 
@@ -1469,7 +1506,7 @@
                     <td class="px-4 py-3.5">${badgeEstado(u.estado)}</td>
                     <td class="px-4 py-3.5 text-xs text-slate-500">${u.ultimoAcceso || 'Nunca'}</td>
                     <td class="px-5 py-3.5 text-right space-x-2">
-                      <button onclick="toast('Se envió reset de contraseña a ${u.email}', 'info')" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Reset clave</button>
+                      <button onclick="sb.auth.resetPasswordForEmail('${u.email}').then(()=>toast('Reset enviado a ${u.email}', 'info'))" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Reset clave</button>
                       <button onclick="deleteUsuario('${u.id}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800">Eliminar</button>
                     </td>
                   </tr>
@@ -1481,17 +1518,31 @@
       `;
     }
 
-    function addUsuario(e) {
+    async function addUsuario(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
-      state.db.usuarios.unshift({
+      const nuevo = {
         id: 'usr-' + Date.now(),
         nombre: fd.get('nombre').trim(),
         email: fd.get('email').trim(),
         rol: fd.get('rol'),
         estado: 'activo',
         ultimoAcceso: null
-      });
+      };
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('usuarios_portal').insert({
+          id: nuevo.id,
+          nombre: nuevo.nombre,
+          email: nuevo.email,
+          rol: nuevo.rol,
+          estado: nuevo.estado
+        });
+        if (error) {
+          toast(`Error al crear usuario: ${error.message}`, 'error');
+          return;
+        }
+      }
+      state.db.usuarios.unshift(nuevo);
       saveData();
       toast('Usuario creado correctamente.', 'success');
       render();
@@ -1503,7 +1554,11 @@
         message: '¿Estás seguro de que querés eliminar este usuario del portal?',
         danger: true,
         confirmText: 'Eliminar',
-        onConfirm: () => {
+        onConfirm: async () => {
+          if (state.auth.useSupabase) {
+            const { error } = await sb.from('usuarios_portal').delete().eq('id', id);
+            if (error) return toast(`Error: ${error.message}`, 'error');
+          }
           state.db.usuarios = state.db.usuarios.filter(u => u.id !== id);
           saveData();
           toast('Usuario eliminado.', 'info');
@@ -1544,16 +1599,21 @@
       `;
     }
 
-    function addDependencia(e) {
+    async function addDependencia(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
-      state.db.dependencias.push({
+      const nueva = {
         id: 'dep-' + Date.now(),
         nombre: fd.get('nombre').trim(),
         codigo: fd.get('codigo').trim().toUpperCase(),
         direccion: fd.get('direccion').trim(),
         activa: true
-      });
+      };
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('dependencias').insert(nueva);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.dependencias.push(nueva);
       saveData();
       toast('Dependencia agregada.', 'success');
       render();
@@ -1565,7 +1625,11 @@
         message: 'Se eliminará esta sede del catálogo de dependencias.',
         danger: true,
         confirmText: 'Eliminar',
-        onConfirm: () => {
+        onConfirm: async () => {
+          if (state.auth.useSupabase) {
+            const { error } = await sb.from('dependencias').delete().eq('id', id);
+            if (error) return toast(`Error: ${error.message}`, 'error');
+          }
           state.db.dependencias = state.db.dependencias.filter(d => d.id !== id);
           saveData();
           toast('Dependencia eliminada.', 'info');
@@ -1592,7 +1656,7 @@
                 ${state.db.especialidades.map(e => `
                   <li class="py-2.5 flex items-center justify-between text-sm">
                     <span class="font-medium text-slate-800">${e.nombre}</span>
-                    <button onclick="state.db.especialidades=state.db.especialidades.filter(x=>x.id!=='${e.id}'); saveData(); toast('Especialidad eliminada','info'); render();" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Quitar</button>
+                    <button onclick="deleteEspecialidad('${e.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Quitar</button>
                   </li>
                 `).join('')}
               </ul>
@@ -1608,7 +1672,7 @@
                 ${state.db.categorias.map(c => `
                   <li class="py-2.5 flex items-center justify-between text-sm">
                     <span class="font-medium text-slate-800">${c.nombre}</span>
-                    <button onclick="state.db.categorias=state.db.categorias.filter(x=>x.id!=='${c.id}'); saveData(); toast('Categoría eliminada','info'); render();" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Quitar</button>
+                    <button onclick="deleteCategoria('${c.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Quitar</button>
                   </li>
                 `).join('')}
               </ul>
@@ -1618,21 +1682,53 @@
       `;
     }
 
-    function addEspecialidad(e) {
+    async function addEspecialidad(e) {
       e.preventDefault();
       const nombre = new FormData(e.target).get('nombre').trim();
-      state.db.especialidades.push({ id: 'esp-' + Date.now(), nombre, codigo: nombre.slice(0, 3).toUpperCase() });
+      const nueva = { id: 'esp-' + Date.now(), nombre, codigo: nombre.slice(0, 3).toUpperCase() };
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('especialidades').insert(nueva);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.especialidades.push(nueva);
       saveData();
       toast('Especialidad agregada.', 'success');
       render();
     }
 
-    function addCategoria(e) {
+    async function deleteEspecialidad(id) {
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('especialidades').delete().eq('id', id);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.especialidades = state.db.especialidades.filter(x => x.id !== id);
+      saveData();
+      toast('Especialidad eliminada.', 'info');
+      render();
+    }
+
+    async function addCategoria(e) {
       e.preventDefault();
       const nombre = new FormData(e.target).get('nombre').trim();
-      state.db.categorias.push({ id: 'cat-' + Date.now(), nombre });
+      const nueva = { id: 'cat-' + Date.now(), nombre };
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('categorias').insert(nueva);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.categorias.push(nueva);
       saveData();
       toast('Categoría agregada.', 'success');
+      render();
+    }
+
+    async function deleteCategoria(id) {
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('categorias').delete().eq('id', id);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.categorias = state.db.categorias.filter(x => x.id !== id);
+      saveData();
+      toast('Categoría eliminada.', 'info');
       render();
     }
 
@@ -1652,10 +1748,8 @@
 
       return `
         <div class="min-h-screen flex bg-slate-50">
-          <!-- Mobile Backdrop -->
           ${state.sidebarOpen ? `<div onclick="state.sidebarOpen=false; render();" class="no-print fixed inset-0 bg-slate-900/50 z-30 lg:hidden"></div>` : ''}
 
-          <!-- Sidebar -->
           <aside class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-white flex flex-col transition-transform duration-200 ${state.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}">
             <div class="px-5 py-5 flex items-center justify-between border-b border-slate-800">
               <div class="flex items-center gap-2.5">
@@ -1664,7 +1758,7 @@
                 </div>
                 <div class="leading-tight">
                   <div class="text-sm font-bold tracking-tight">Médicos Auditores</div>
-                  <div class="text-[11px] text-slate-400">Portal Institucional</div>
+                  <div class="text-[11px] text-slate-400">${state.auth.useSupabase ? 'Supabase conectado' : 'Modo demo local'}</div>
                 </div>
               </div>
               <button onclick="state.sidebarOpen=false; render();" class="lg:hidden p-1 text-slate-400 hover:text-white">${Icons.x}</button>
@@ -1691,15 +1785,11 @@
             </div>
           </aside>
 
-          <!-- Main Area -->
           <div class="flex-1 flex flex-col min-w-0">
-            <!-- Header -->
             <header class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
               <div class="flex items-center gap-3">
                 <button onclick="state.sidebarOpen=true; render();" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100">${Icons.menu}</button>
-                <span class="hidden sm:inline-block text-xs font-medium text-slate-500">
-                  Rol activo:
-                </span>
+                <span class="hidden sm:inline-block text-xs font-medium text-slate-500">Rol activo:</span>
                 <select onchange="switchRole(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
                   <option value="administrador" ${state.auth.rol === 'administrador' ? 'selected' : ''}>Administrador</option>
                   <option value="medico" ${state.auth.rol === 'medico' ? 'selected' : ''}>Médico Auditor</option>
@@ -1712,12 +1802,11 @@
                   <div class="text-xs text-slate-500">${state.auth.usuarioEmail}</div>
                 </div>
                 <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                  ${state.auth.rol === 'administrador' ? 'MF' : 'SM'}
+                  ${initials(state.auth.usuarioNombre, '')}
                 </div>
               </div>
             </header>
 
-            <!-- Content -->
             <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
               ${content}
             </main>
@@ -1751,8 +1840,36 @@
       app.innerHTML = renderMainLayout(content);
     }
 
-    // Inicializar
-    render();
+    // =========================================================================
+    // INICIALIZACIÓN CON SESIÓN DE SUPABASE
+    // =========================================================================
+    async function initApp() {
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session?.user) {
+          const { data: perfil } = await sb
+            .from('usuarios_portal')
+            .select('*')
+            .eq('auth_user_id', session.user.id)
+            .maybeSingle();
+
+          state.auth.loggedIn = true;
+          state.auth.useSupabase = true;
+          state.auth.usuarioEmail = session.user.email;
+          state.auth.usuarioNombre = perfil?.nombre || session.user.email;
+          state.auth.rol = perfil?.rol || 'medico';
+          state.auth.medicoId = perfil?.medico_id || null;
+          state.route = state.auth.rol === 'administrador' ? '/panel' : '/mi-ficha';
+          await syncFromSupabase();
+          return;
+        }
+      } catch (err) {
+        console.warn('No se pudo verificar sesión de Supabase:', err);
+      }
+      render();
+    }
+
+    initApp();
   </script>
 </body>
 </html>
