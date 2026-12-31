@@ -14,7 +14,12 @@
       theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: { slate: { 850: '#172033', 925: '#0f172a' } }
+          colors: {
+            slate: {
+              850: '#172033',
+              925: '#0f172a',
+            }
+          }
         }
       }
     }
@@ -22,27 +27,42 @@
   <style>
     body { font-family: 'Inter', sans-serif; }
     .toast-enter { animation: slideIn 0.25s ease-out forwards; }
-    @keyframes slideIn { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes slideIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; color: #0f172a !important; }
+      .print-only { display: block !important; }
       .print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased selection:bg-slate-200">
   <div id="app"></div>
+
+  <!-- Toast Container -->
   <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Modal Container -->
   <div id="modal-container" class="no-print"></div>
 
   <script>
+    // =========================================================================
+    // CONFIGURACIÓN SUPABASE
+    // =========================================================================
     const SUPABASE_URL = 'https://qsfsnbhmdmzulzypsciq.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rOD1auRH2kAivhx1xRtmOg_5PJmqEum';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+    // =========================================================================
+    // ICONOS SVG (Estilo Lucide)
+    // =========================================================================
     const Icons = {
       shield: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
       dashboard: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>`,
@@ -61,79 +81,183 @@
       check: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 6L9 17l-5-5"/></svg>`,
       alert: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
       trash: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`,
+      edit: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
       arrowLeft: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></svg>`,
       camera: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
       clock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 6v6l4 2"/></svg>`,
       fileText: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path stroke-linecap="round" d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>`,
-      history: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" d="M3 3v5h5M12 7v5l4 2"/></svg>`
+      history: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path stroke-linecap="round" d="M3 3v5h5M12 7v5l4 2"/></svg>`,
+      lock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path stroke-linecap="round" d="M7 11V7a5 5 0 0110 0v4"/></svg>`
     };
 
+    // =========================================================================
+    // DATOS INICIALES (Argentina) & ESTADO PERSISTENTE (Respaldo local)
+    // =========================================================================
     const STORAGE_KEY = 'portal_medicos_auditores_v1';
+
     const SEED_DATA = {
       dependencias: [
-        { id: 'dep-1', nombre: 'Sede Central CABA', codigo: 'CABA-01', direccion: 'Av. Roque Sáenz Peña 840, CABA', telefono: '011-4320-1100', activa: true }
+        { id: 'dep-1', nombre: 'Sede Central CABA', codigo: 'CABA-01', direccion: 'Av. Roque Sáenz Peña 840, CABA', telefono: '011-4320-1100', activa: true },
+        { id: 'dep-2', nombre: 'Delegación La Plata', codigo: 'PBA-LP', direccion: 'Calle 7 Nº 1142, La Plata, Bs. As.', telefono: '0221-425-8800', activa: true },
+        { id: 'dep-3', nombre: 'Regional Córdoba', codigo: 'CBA-01', direccion: 'Av. Colón 650, Córdoba Capital', telefono: '0351-421-5400', activa: true },
+        { id: 'dep-4', nombre: 'Regional Rosario', codigo: 'SFE-ROS', direccion: 'Bv. Oroño 920, Rosario, Santa Fe', telefono: '0341-440-2300', activa: true },
+        { id: 'dep-5', nombre: 'Delegación Mendoza', codigo: 'MZA-01', direccion: 'Av. San Martín 1210, Mendoza', telefono: '0261-429-7700', activa: true }
       ],
       especialidades: [
-        { id: 'esp-1', nombre: 'Clínica Médica', codigo: 'CLM' }
+        { id: 'esp-1', nombre: 'Clínica Médica', codigo: 'CLM' },
+        { id: 'esp-2', nombre: 'Traumatología y Ortopedia', codigo: 'TRA' },
+        { id: 'esp-3', nombre: 'Medicina del Trabajo', codigo: 'MDT' },
+        { id: 'esp-4', nombre: 'Cardiología', codigo: 'CAR' },
+        { id: 'esp-5', nombre: 'Psiquiatría', codigo: 'PSI' },
+        { id: 'esp-6', nombre: 'Pediatría', codigo: 'PED' },
+        { id: 'esp-7', nombre: 'Auditoría Médica', codigo: 'AUD' }
       ],
       categorias: [
-        { id: 'cat-1', nombre: 'Auditor Titular' }
+        { id: 'cat-1', nombre: 'Auditor Titular' },
+        { id: 'cat-2', nombre: 'Auditor Adjunto' },
+        { id: 'cat-3', nombre: 'Auditor Consultor' },
+        { id: 'cat-4', nombre: 'Coordinador de Auditoría' }
       ],
-      usuarios: [],
-      medicos: [],
-      historial: []
+      usuarios: [
+        { id: 'usr-1', nombre: 'Lic. Mariana Fernández', email: 'm.fernandez@auditoria.gob.ar', rol: 'administrador', estado: 'activo', medicoId: null, ultimoAcceso: '2026-12-31 09:15' },
+        { id: 'usr-2', nombre: 'Dr. Santiago Morales', email: 's.morales@auditoria.gob.ar', rol: 'medico', estado: 'activo', medicoId: 'med-1', ultimoAcceso: '2026-12-30 17:40' },
+        { id: 'usr-3', nombre: 'Dra. Lucía Pereyra', email: 'l.pereyra@auditoria.gob.ar', rol: 'medico', estado: 'activo', medicoId: 'med-2', ultimoAcceso: '2026-12-29 11:20' },
+        { id: 'usr-4', nombre: 'Dr. Tomás Echeverría', email: 't.echeverria@auditoria.gob.ar', rol: 'medico', estado: 'pendiente', medicoId: 'med-4', ultimoAcceso: null }
+      ],
+      medicos: [
+        {
+          id: 'med-1',
+          nombre: 'Santiago',
+          apellido: 'Morales',
+          dni: '28456123',
+          fechaNacimiento: '1980-05-14',
+          telefono: '11-5543-8890',
+          email: 's.morales@auditoria.gob.ar',
+          domicilio: 'Av. Santa Fe 2450, Piso 4B, CABA',
+          matriculaNacional: '114892',
+          matriculaProvincial: '45890',
+          especialidadId: 'esp-1',
+          dependenciaId: 'dep-1',
+          categoriaId: 'cat-1',
+          fechaIngreso: '2018-03-01',
+          titulo: 'Médico Especialista en Clínica Médica y Auditoría',
+          estado: 'activo',
+          accesoEstado: 'activo',
+          foto: null,
+          atencionModalidad: 'mixta',
+          atencionSede: 'Sede Central CABA - Consultorio 3',
+          horarios: [
+            { id: 'h-1', dia: 'Lunes', desde: '08:30', hasta: '13:30', modalidad: 'presencial' },
+            { id: 'h-2', dia: 'Miércoles', desde: '08:30', hasta: '13:30', modalidad: 'presencial' },
+            { id: 'h-3', dia: 'Viernes', desde: '09:00', hasta: '13:00', modalidad: 'remoto' }
+          ],
+          observaciones: 'Referente de auditoría de internaciones de alta complejidad en CABA.'
+        }
+      ],
+      historial: [
+        { id: 'his-1', medicoId: 'med-1', medicoNombre: 'Dr. Santiago Morales', usuario: 'Lic. Mariana Fernández', fecha: '2026-12-30 14:22', accion: 'Actualizó horarios de atención (Viernes remoto)' }
+      ]
     };
 
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED_DATA));
-      } catch { return JSON.parse(JSON.stringify(SEED_DATA)); }
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_DATA));
+          return JSON.parse(JSON.stringify(SEED_DATA));
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(SEED_DATA));
+      }
     }
+
     function saveData() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db)); } catch {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage', e);
+      }
     }
 
     const state = {
       db: loadData(),
-      auth: { loggedIn: false, useSupabase: false, rol: 'medico', usuarioNombre: 'Invitado', usuarioEmail: '', medicoId: null },
+      auth: {
+        loggedIn: false,
+        useSupabase: false,
+        rol: 'administrador',
+        usuarioNombre: 'Invitado',
+        usuarioEmail: '',
+        medicoId: 'med-1'
+      },
       route: '/login',
-      selectedMedicoId: null,
+      selectedMedicoId: 'med-1',
       activeTab: 'personales',
       sidebarOpen: false,
       printMode: false,
-      filters: { q: '', dependenciaId: '', especialidadId: '', estado: '', completitud: '' }
+      filters: {
+        q: '',
+        dependenciaId: '',
+        especialidadId: '',
+        estado: '',
+        completitud: ''
+      }
     };
 
-    function isAdmin() {
-      return state.auth.rol === 'administrador';
-    }
-
+    // =========================================================================
+    // CAPA DE SINCRONIZACIÓN SUPABASE
+    // =========================================================================
     function mapMedicoFromDB(row, horarios = []) {
       return {
-        id: row.id, nombre: row.nombre, apellido: row.apellido, dni: row.dni,
-        fechaNacimiento: row.fecha_nacimiento || '', telefono: row.telefono || '', email: row.email,
-        domicilio: row.domicilio || '', matriculaNacional: row.matricula_nacional || '',
-        matriculaProvincial: row.matricula_provincial || '', especialidadId: row.especialidad_id || '',
-        dependenciaId: row.dependencia_id || '', categoriaId: row.categoria_id || '',
-        fechaIngreso: row.fecha_ingreso || '', titulo: row.titulo || '',
-        estado: row.estado, accesoEstado: row.acceso_estado, foto: row.foto || null,
-        atencionModalidad: row.atencion_modalidad || 'presencial', atencionSede: row.atencion_sede || '',
-        observaciones: row.observaciones || '', horarios
+        id: row.id,
+        nombre: row.nombre,
+        apellido: row.apellido,
+        dni: row.dni,
+        fechaNacimiento: row.fecha_nacimiento || '',
+        telefono: row.telefono || '',
+        email: row.email,
+        domicilio: row.domicilio || '',
+        matriculaNacional: row.matricula_nacional || '',
+        matriculaProvincial: row.matricula_provincial || '',
+        especialidadId: row.especialidad_id || '',
+        dependenciaId: row.dependencia_id || '',
+        categoriaId: row.categoria_id || '',
+        fechaIngreso: row.fecha_ingreso || '',
+        titulo: row.titulo || '',
+        estado: row.estado,
+        accesoEstado: row.acceso_estado,
+        foto: row.foto || null,
+        atencionModalidad: row.atencion_modalidad || 'presencial',
+        atencionSede: row.atencion_sede || '',
+        observaciones: row.observaciones || '',
+        horarios
       };
     }
 
     function mapMedicoToDB(m) {
       return {
-        id: m.id, nombre: m.nombre, apellido: m.apellido, dni: m.dni,
-        fecha_nacimiento: m.fechaNacimiento || null, telefono: m.telefono || '', email: m.email,
-        domicilio: m.domicilio || '', matricula_nacional: m.matriculaNacional || '',
-        matricula_provincial: m.matriculaProvincial || '', especialidad_id: m.especialidadId || null,
-        dependencia_id: m.dependenciaId || null, categoria_id: m.categoriaId || null,
-        fecha_ingreso: m.fechaIngreso || null, titulo: m.titulo || '',
-        estado: m.estado, acceso_estado: m.accesoEstado, foto: m.foto || null,
-        atencion_modalidad: m.atencionModalidad || 'presencial', atencion_sede: m.atencionSede || '',
-        observaciones: m.observaciones || '', updated_at: new Date().toISOString()
+        id: m.id,
+        nombre: m.nombre,
+        apellido: m.apellido,
+        dni: m.dni,
+        fecha_nacimiento: m.fechaNacimiento || null,
+        telefono: m.telefono || '',
+        email: m.email,
+        domicilio: m.domicilio || '',
+        matricula_nacional: m.matriculaNacional || '',
+        matricula_provincial: m.matriculaProvincial || '',
+        especialidad_id: m.especialidadId || null,
+        dependencia_id: m.dependenciaId || null,
+        categoria_id: m.categoriaId || null,
+        fecha_ingreso: m.fechaIngreso || null,
+        titulo: m.titulo || '',
+        estado: m.estado,
+        acceso_estado: m.accesoEstado,
+        foto: m.foto || null,
+        atencion_modalidad: m.atencionModalidad || 'presencial',
+        atencion_sede: m.atencionSede || '',
+        observaciones: m.observaciones || '',
+        updated_at: new Date().toISOString()
       };
     }
 
@@ -166,12 +290,21 @@
         categorias: cats.data || [],
         medicos: (meds.data || []).map(row => mapMedicoFromDB(row, horariosPorMedico[row.id] || [])),
         usuarios: (usrs.data || []).map(u => ({
-          id: u.id, nombre: u.nombre, email: u.email, rol: u.rol,
-          estado: u.estado, medicoId: u.medico_id, ultimoAcceso: u.ultimo_acceso
+          id: u.id,
+          nombre: u.nombre,
+          email: u.email,
+          rol: u.rol,
+          estado: u.estado,
+          medicoId: u.medico_id,
+          ultimoAcceso: u.ultimo_acceso
         })),
         historial: (his.data || []).map(h => ({
-          id: h.id, medicoId: h.medico_id, medicoNombre: h.medico_nombre,
-          usuario: h.usuario, fecha: h.fecha, accion: h.accion
+          id: h.id,
+          medicoId: h.medico_id,
+          medicoNombre: h.medico_nombre,
+          usuario: h.usuario,
+          fecha: h.fecha,
+          accion: h.accion
         }))
       };
       saveData();
@@ -179,44 +312,75 @@
       return true;
     }
 
+    // =========================================================================
+    // UTILIDADES Y HELPERS
+    // =========================================================================
     function calcularCompletitud(m) {
       const checks = [
-        Boolean(m.nombre && m.nombre.trim()), Boolean(m.apellido && m.apellido.trim()),
-        Boolean(m.dni && m.dni.trim()), Boolean(m.fechaNacimiento),
-        Boolean(m.telefono && m.telefono.trim()), Boolean(m.email && m.email.trim()),
-        Boolean(m.domicilio && m.domicilio.trim()), Boolean(m.matriculaNacional && m.matriculaNacional.trim()),
-        Boolean(m.matriculaProvincial && m.matriculaProvincial.trim()), Boolean(m.especialidadId),
-        Boolean(m.dependenciaId), Boolean(m.fechaIngreso), Boolean(m.titulo && m.titulo.trim()),
-        Boolean(m.horarios && m.horarios.length > 0), Boolean(m.atencionSede || m.atencionModalidad === 'remoto')
+        Boolean(m.nombre && m.nombre.trim()),
+        Boolean(m.apellido && m.apellido.trim()),
+        Boolean(m.dni && m.dni.trim()),
+        Boolean(m.fechaNacimiento),
+        Boolean(m.telefono && m.telefono.trim()),
+        Boolean(m.email && m.email.trim()),
+        Boolean(m.domicilio && m.domicilio.trim()),
+        Boolean(m.matriculaNacional && m.matriculaNacional.trim()),
+        Boolean(m.matriculaProvincial && m.matriculaProvincial.trim()),
+        Boolean(m.especialidadId),
+        Boolean(m.dependenciaId),
+        Boolean(m.fechaIngreso),
+        Boolean(m.titulo && m.titulo.trim()),
+        Boolean(m.horarios && m.horarios.length > 0),
+        Boolean(m.atencionSede || m.atencionModalidad === 'remoto')
       ];
-      return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+      const ok = checks.filter(Boolean).length;
+      return Math.round((ok / checks.length) * 100);
     }
 
     function nowFormatted() {
-      const d = new Date(), p = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     async function addHistorial(medicoId, accion) {
       const m = state.db.medicos.find(x => x.id === medicoId);
+      const medicoNombre = m ? `Dr/a. ${m.nombre} ${m.apellido}` : 'Sistema';
       const entry = {
-        id: 'his-' + Date.now(), medicoId,
-        medicoNombre: m ? `Dr/a. ${m.nombre} ${m.apellido}` : 'Sistema',
-        usuario: state.auth.usuarioNombre, fecha: nowFormatted(), accion
+        id: 'his-' + Date.now(),
+        medicoId,
+        medicoNombre,
+        usuario: state.auth.usuarioNombre,
+        fecha: nowFormatted(),
+        accion
       };
       state.db.historial.unshift(entry);
       saveData();
+
       if (state.auth.useSupabase) {
-        await sb.from('historial_medicos').insert({
-          id: entry.id, medico_id: entry.medicoId, medico_nombre: entry.medicoNombre,
-          usuario: entry.usuario, fecha: entry.fecha, accion: entry.accion
+        const { error } = await sb.from('historial_medicos').insert({
+          id: entry.id,
+          medico_id: entry.medicoId,
+          medico_nombre: entry.medicoNombre,
+          usuario: entry.usuario,
+          fecha: entry.fecha,
+          accion: entry.accion
         });
+        if (error) console.warn('Error guardando historial en Supabase:', error.message);
       }
     }
 
-    function getDepNombre(id) { return state.db.dependencias.find(d => d.id === id)?.nombre || 'Sin asignar'; }
-    function getEspNombre(id) { return state.db.especialidades.find(e => e.id === id)?.nombre || 'Sin asignar'; }
-    function initials(n, a) { return ((n?.[0] || '') + (a?.[0] || '')).toUpperCase() || 'MA'; }
+    function getDepNombre(id) {
+      return state.db.dependencias.find(d => d.id === id)?.nombre || 'Sin asignar';
+    }
+
+    function getEspNombre(id) {
+      return state.db.especialidades.find(e => e.id === id)?.nombre || 'Sin asignar';
+    }
+
+    function initials(nombre, apellido) {
+      return ((nombre?.[0] || '') + (apellido?.[0] || '')).toUpperCase() || 'MA';
+    }
 
     function badgeEstado(estado) {
       const map = {
@@ -225,19 +389,32 @@
         inactivo: 'bg-rose-50 text-rose-700 border-rose-200',
         sin_acceso: 'bg-slate-100 text-slate-600 border-slate-200'
       };
-      const labels = { activo: 'Activo', pendiente: 'Pendiente', inactivo: 'Inactivo', sin_acceso: 'Sin acceso' };
+      const labels = {
+        activo: 'Activo',
+        pendiente: 'Pendiente',
+        inactivo: 'Inactivo',
+        sin_acceso: 'Sin acceso'
+      };
       return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${map[estado] || map.sin_acceso}">${labels[estado] || estado}</span>`;
     }
 
     function toast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
-      const colors = { success: 'bg-slate-900 text-white border-emerald-500', error: 'bg-rose-700 text-white border-rose-400', info: 'bg-slate-800 text-white border-sky-400' };
+      const colors = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        error: 'bg-rose-700 text-white border-rose-400',
+        info: 'bg-slate-800 text-white border-sky-400'
+      };
       const icon = type === 'success' ? Icons.check : (type === 'error' ? Icons.alert : Icons.fileText);
       const el = document.createElement('div');
       el.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border-l-4 text-sm font-medium ${colors[type] || colors.info}`;
       el.innerHTML = `<span class="shrink-0">${icon}</span><span class="flex-1">${msg}</span>`;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 250); }, 3500);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 250);
+      }, 3500);
     }
 
     function openConfirm({ title, message, confirmText = 'Confirmar', danger = false, onConfirm }) {
@@ -252,16 +429,25 @@
               <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium text-white transition ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-slate-900 hover:bg-slate-800'}">${confirmText}</button>
             </div>
           </div>
-        </div>`;
+        </div>
+      `;
       document.getElementById('modal-cancel').onclick = () => { container.innerHTML = ''; };
-      document.getElementById('modal-confirm').onclick = () => { container.innerHTML = ''; onConfirm(); };
+      document.getElementById('modal-confirm').onclick = () => {
+        container.innerHTML = '';
+        onConfirm();
+      };
     }
 
     function getFilteredMedicos() {
-      const f = state.filters, q = f.q.trim().toLowerCase();
+      const f = state.filters;
+      const q = f.q.trim().toLowerCase();
       return state.db.medicos.filter(m => {
-        if (q && !`${m.nombre} ${m.apellido} ${m.dni} ${m.matriculaNacional} ${m.matriculaProvincial} ${m.email}`.toLowerCase().includes(q)) return false;
+        if (q) {
+          const hay = `${m.nombre} ${m.apellido} ${m.dni} ${m.matriculaNacional} ${m.matriculaProvincial} ${m.email}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         if (f.dependenciaId && m.dependenciaId !== f.dependenciaId) return false;
+        if (f.especialidadId && m.especialidadId !== f.especialidadId) return false;
         if (f.estado && m.estado !== f.estado) return false;
         if (f.completitud) {
           const c = calcularCompletitud(m);
@@ -274,29 +460,47 @@
     }
 
     function exportarCSV() {
-      if (!isAdmin()) return toast('Solo administradores pueden exportar el padrón.', 'error');
       const list = getFilteredMedicos();
-      const headers = ['Apellido','Nombre','DNI','Matrícula Nacional','Matrícula Provincial','Especialidad','Dependencia','Email','Teléfono','Estado','Acceso','Completitud (%)'];
-      const rows = list.map(m => [m.apellido, m.nombre, m.dni, m.matriculaNacional, m.matriculaProvincial, getEspNombre(m.especialidadId), getDepNombre(m.dependenciaId), m.email, m.telefono, m.estado, m.accesoEstado, calcularCompletitud(m)]);
-      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const headers = ['Apellido', 'Nombre', 'DNI', 'Matrícula Nacional', 'Matrícula Provincial', 'Especialidad', 'Dependencia', 'Email', 'Teléfono', 'Estado', 'Acceso Portal', 'Completitud (%)'];
+      const rows = list.map(m => [
+        m.apellido, m.nombre, m.dni, m.matriculaNacional, m.matriculaProvincial,
+        getEspNombre(m.especialidadId), getDepNombre(m.dependenciaId),
+        m.email, m.telefono, m.estado, m.accesoEstado, calcularCompletitud(m)
+      ]);
+      const csvContent = [headers, ...rows]
+        .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = url;
       a.download = `padron-medicos-auditores-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
       toast(`CSV exportado con ${list.length} registros.`, 'success');
     }
 
-    // BLOQUEO ESTRICTO: el médico NO puede entrar a vistas de administrador
+    // =========================================================================
+    // NAVEGACIÓN, AUTH Y CAMBIO DE ROL
+    // =========================================================================
+    function canAccessRoute(route) {
+      if (route.startsWith('/admin') && state.auth.rol !== 'administrador') {
+        return false;
+      }
+      return true;
+    }
+
     function navigate(route, params = {}) {
       if (params.medicoId) state.selectedMedicoId = params.medicoId;
       if (params.tab) state.activeTab = params.tab;
       state.printMode = false;
       state.sidebarOpen = false;
 
-      if (!isAdmin() && route !== '/mi-ficha' && route !== '/login' && route !== '/recuperar') {
-        toast('Acceso restringido: tu cuenta es de Médico Auditor.', 'error');
-        state.route = '/mi-ficha';
+      if (!canAccessRoute(route)) {
+        toast('Acceso restringido solo para Administradores.', 'error');
+        state.route = '/panel';
       } else {
         state.route = route;
       }
@@ -304,11 +508,53 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
+    function switchRole(newRol) {
+      if (state.auth.useSupabase) {
+        toast('En sesión real de Supabase, el rol lo define la base de datos.', 'info');
+        render();
+        return;
+      }
+      state.auth.rol = newRol;
+      if (newRol === 'administrador') {
+        state.auth.usuarioNombre = 'Lic. Mariana Fernández';
+        state.auth.usuarioEmail = 'm.fernandez@auditoria.gob.ar';
+        toast('Modo demo: Administrador.', 'info');
+      } else {
+        state.auth.usuarioNombre = 'Dr. Santiago Morales';
+        state.auth.usuarioEmail = 's.morales@auditoria.gob.ar';
+        state.auth.medicoId = state.db.medicos[0]?.id || 'med-1';
+        toast('Modo demo: Médico Auditor.', 'info');
+        if (state.route.startsWith('/admin')) state.route = '/mi-ficha';
+      }
+      render();
+    }
+
     async function logout() {
-      if (state.auth.useSupabase) await sb.auth.signOut();
-      state.auth = { loggedIn: false, useSupabase: false, rol: 'medico', usuarioNombre: 'Invitado', usuarioEmail: '', medicoId: null };
+      if (state.auth.useSupabase) {
+        await sb.auth.signOut();
+      }
+      state.auth.loggedIn = false;
+      state.auth.useSupabase = false;
       state.route = '/login';
       toast('Sesión cerrada correctamente.', 'info');
+      render();
+    }
+
+    function loginDemo(rol) {
+      state.auth.loggedIn = true;
+      state.auth.useSupabase = false;
+      state.auth.rol = rol;
+      if (rol === 'administrador') {
+        state.auth.usuarioNombre = 'Lic. Mariana Fernández';
+        state.auth.usuarioEmail = 'm.fernandez@auditoria.gob.ar';
+        state.route = '/panel';
+      } else {
+        state.auth.usuarioNombre = 'Dr. Santiago Morales';
+        state.auth.usuarioEmail = 's.morales@auditoria.gob.ar';
+        state.auth.medicoId = state.db.medicos[0]?.id || 'med-1';
+        state.route = '/mi-ficha';
+      }
+      toast(`Modo demo local activo (${state.auth.usuarioNombre}).`, 'info');
       render();
     }
 
@@ -316,42 +562,64 @@
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-pass').value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return toast(`Error de acceso: ${error.message}`, 'error');
 
-      const { data: perfil } = await sb.from('usuarios_portal').select('*').eq('auth_user_id', data.user.id).maybeSingle();
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        toast(`Error de acceso: ${error.message}`, 'error');
+        return;
+      }
+
+      const { data: perfil } = await sb
+        .from('usuarios_portal')
+        .select('*')
+        .eq('auth_user_id', data.user.id)
+        .maybeSingle();
+
       state.auth.loggedIn = true;
       state.auth.useSupabase = true;
       state.auth.usuarioEmail = data.user.email;
       state.auth.usuarioNombre = perfil?.nombre || data.user.email;
       state.auth.rol = perfil?.rol || 'medico';
       state.auth.medicoId = perfil?.medico_id || null;
-      state.route = isAdmin() ? '/panel' : '/mi-ficha';
+      state.route = state.auth.rol === 'administrador' ? '/panel' : '/mi-ficha';
+
       await syncFromSupabase();
-      toast(`Conectado como ${state.auth.usuarioNombre} (${isAdmin() ? 'Administrador' : 'Médico Auditor'}).`, 'success');
+      toast(`Conectado a Supabase como ${state.auth.usuarioNombre}.`, 'success');
     }
 
     async function handleRecuperarSubmit(e) {
       e.preventDefault();
       const email = e.target.querySelector('input[type="email"]').value.trim();
       const { error } = await sb.auth.resetPasswordForEmail(email);
-      if (error) return toast(`Error: ${error.message}`, 'error');
+      if (error) {
+        toast(`Error: ${error.message}`, 'error');
+        return;
+      }
       toast('Enlace de recuperación enviado a tu correo.', 'success');
       navigate('/login');
     }
 
+    // =========================================================================
+    // VISTAS DE AUTENTICACIÓN
+    // =========================================================================
     function renderAuthShell(content) {
       return `
         <div class="min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4 sm:p-6">
           <div class="w-full max-w-md">
             <div class="flex flex-col items-center mb-6 text-center">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center mb-3">${Icons.shield}</div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center mb-3">
+                ${Icons.shield}
+              </div>
               <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Portal de Médicos Auditores</h1>
               <p class="text-sm text-slate-400 mt-1">Conectado a Supabase • Gestión institucional</p>
             </div>
-            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8">${content}</div>
+            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8">
+              ${content}
+            </div>
+            <p class="text-center text-xs text-slate-500 mt-6">Sistema de Auditoría Médica</p>
           </div>
-        </div>`;
+        </div>
+      `;
     }
 
     function renderLogin() {
@@ -361,36 +629,64 @@
         <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Correo electrónico</label>
-            <input type="email" id="login-email" required placeholder="usuario@auditoria.gob.ar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <input type="email" id="login-email" required placeholder="usuario@auditoria.gob.ar"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" />
           </div>
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide">Contraseña</label>
               <button type="button" onclick="navigate('/recuperar')" class="text-xs font-medium text-slate-600 hover:text-slate-900 underline">¿Olvidaste tu contraseña?</button>
             </div>
-            <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            <input type="password" id="login-pass" required placeholder="••••••••"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent" />
           </div>
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm">Ingresar al Portal</button>
-        </form>`);
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition shadow-sm">
+            Ingresar al Portal
+          </button>
+        </form>
+        <div class="mt-6 pt-5 border-t border-slate-200">
+          <p class="text-xs font-medium text-slate-500 text-center mb-3">Probar sin conexión (modo local)</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="loginDemo('administrador')" class="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold transition">
+              Demo Admin
+            </button>
+            <button onclick="loginDemo('medico')" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition">
+              Demo Médico
+            </button>
+          </div>
+        </div>
+      `);
     }
 
     function renderRecuperar() {
       return renderAuthShell(`
         <h2 class="text-lg font-semibold text-slate-900 mb-1">Recuperar contraseña</h2>
-        <p class="text-sm text-slate-500 mb-5">Te enviaremos un enlace seguro a tu correo.</p>
+        <p class="text-sm text-slate-500 mb-5">Te enviaremos un enlace seguro a tu correo institucional para restablecer tu clave.</p>
         <form onsubmit="handleRecuperarSubmit(event)" class="space-y-4">
-          <input type="email" required placeholder="usuario@auditoria.gob.ar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Enviar enlace</button>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Correo electrónico</label>
+            <input type="email" required placeholder="usuario@auditoria.gob.ar"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            Enviar enlace de recuperación
+          </button>
         </form>
-        <button onclick="navigate('/login')" class="w-full mt-4 text-xs font-medium text-slate-600 hover:text-slate-900">← Volver al inicio de sesión</button>`);
+        <button onclick="navigate('/login')" class="w-full mt-4 text-xs font-medium text-slate-600 hover:text-slate-900">← Volver al inicio de sesión</button>
+      `);
     }
 
+    // =========================================================================
+    // VISTA: PANEL PRINCIPAL (/panel)
+    // =========================================================================
     function renderPanel() {
-      const medicos = state.db.medicos, total = medicos.length;
+      const medicos = state.db.medicos;
+      const total = medicos.length;
       const activos = medicos.filter(m => m.estado === 'activo').length;
       const completitudAlta = medicos.filter(m => calcularCompletitud(m) >= 80).length;
-      const pendientes = medicos.filter(m => m.estado === 'pendiente' || m.accesoEstado !== 'activo').length;
-      const promComp = total ? Math.round(medicos.reduce((a, m) => a + calcularCompletitud(m), 0) / total) : 0;
+      const pendientes = medicos.filter(m => m.estado === 'pendiente' || m.accesoEstado === 'sin_acceso' || m.accesoEstado === 'pendiente').length;
+      const promComp = total ? Math.round(medicos.reduce((acc, m) => acc + calcularCompletitud(m), 0) / total) : 0;
+
       const distDeps = state.db.dependencias.map(dep => {
         const count = medicos.filter(m => m.dependenciaId === dep.id).length;
         return { nombre: dep.nombre, count, pct: total ? Math.round((count / total) * 100) : 0 };
@@ -401,30 +697,104 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Panel de Control</h1>
-              <p class="text-sm text-slate-500 mt-0.5">Resumen general del padrón de médicos auditores.</p>
+              <p class="text-sm text-slate-500 mt-0.5">Resumen general del padrón de médicos auditores y estado de las fichas.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
-              <button onclick="exportarCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium shadow-sm">${Icons.download} Exportar CSV</button>
-              <button onclick="navigate('/medicos/nuevo')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium shadow-sm">${Icons.plus} Nueva Ficha</button>
+              <button onclick="exportarCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition shadow-sm">
+                ${Icons.download} Exportar CSV
+              </button>
+              <button onclick="navigate('/medicos/nuevo')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition shadow-sm">
+                ${Icons.plus} Nueva Ficha
+              </button>
             </div>
           </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><div class="text-xs font-semibold text-slate-500 uppercase">Total en Padrón</div><div class="mt-3 text-3xl font-bold text-slate-900">${total}</div></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><div class="text-xs font-semibold text-slate-500 uppercase">Fichas Activas</div><div class="mt-3 text-3xl font-bold text-emerald-700">${activos}</div></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><div class="text-xs font-semibold text-slate-500 uppercase">Completitud ≥ 80%</div><div class="mt-3 text-3xl font-bold text-slate-900">${completitudAlta} <span class="text-xs font-normal text-slate-500">(prom. ${promComp}%)</span></div></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><div class="text-xs font-semibold text-slate-500 uppercase">Pendientes / Sin Acceso</div><div class="mt-3 text-3xl font-bold text-amber-600">${pendientes}</div></div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total en Padrón</span>
+                <span class="p-2 rounded-xl bg-slate-100 text-slate-700">${Icons.users}</span>
+              </div>
+              <div class="mt-3 text-3xl font-bold text-slate-900">${total}</div>
+              <p class="mt-1 text-xs text-slate-500">Médicos registrados</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Fichas Activas</span>
+                <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">${Icons.check}</span>
+              </div>
+              <div class="mt-3 text-3xl font-bold text-emerald-700">${activos}</div>
+              <p class="mt-1 text-xs text-slate-500">${total ? Math.round((activos/total)*100) : 0}% del padrón total</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Completitud ≥ 80%</span>
+                <span class="p-2 rounded-xl bg-sky-50 text-sky-600">${Icons.fileText}</span>
+              </div>
+              <div class="mt-3 text-3xl font-bold text-slate-900">${completitudAlta}</div>
+              <p class="mt-1 text-xs text-slate-500">Promedio general: <strong class="text-slate-700">${promComp}%</strong></p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Pendientes / Sin Acceso</span>
+                <span class="p-2 rounded-xl bg-amber-50 text-amber-600">${Icons.alert}</span>
+              </div>
+              <div class="mt-3 text-3xl font-bold text-amber-600">${pendientes}</div>
+              <p class="mt-1 text-xs text-slate-500">Requieren revisión o alta</p>
+            </div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-semibold text-slate-900">Distribución por Dependencia</h2>
-            ${distDeps.map(d => `
-              <div>
-                <div class="flex justify-between text-sm mb-1"><span class="font-medium text-slate-700">${d.nombre}</span><span class="text-xs text-slate-600">${d.count} (${d.pct}%)</span></div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-slate-800 rounded-full" style="width:${d.pct}%"></div></div>
-              </div>`).join('')}
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-5">
+                <div>
+                  <h2 class="text-base font-semibold text-slate-900">Distribución por Dependencia</h2>
+                  <p class="text-xs text-slate-500">Cantidad de médicos auditores asignados por sede</p>
+                </div>
+                <button onclick="navigate('/medicos')" class="text-xs font-semibold text-slate-700 hover:text-slate-900 underline">Ver padrón</button>
+              </div>
+              <div class="space-y-4">
+                ${distDeps.map(d => `
+                  <div>
+                    <div class="flex items-center justify-between text-sm mb-1.5">
+                      <span class="font-medium text-slate-700">${d.nombre}</span>
+                      <span class="text-xs font-semibold text-slate-600">${d.count} ${d.count === 1 ? 'médico' : 'médicos'} (${d.pct}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-slate-800 rounded-full transition-all duration-500" style="width: ${d.pct}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+              <h2 class="text-base font-semibold text-slate-900">Últimos Movimientos</h2>
+              <p class="text-xs text-slate-500 mb-4">Registro reciente de cambios en fichas</p>
+              <div class="space-y-4 flex-1 overflow-y-auto max-h-80 pr-1">
+                ${state.db.historial.slice(0, 8).map(h => `
+                  <div class="flex gap-3 text-sm pb-3 border-b border-slate-100 last:border-0">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0"></div>
+                    <div class="min-w-0">
+                      <p class="text-slate-800 font-medium leading-snug">${h.accion}</p>
+                      <p class="text-xs text-slate-500 mt-0.5">
+                        <button onclick="navigate('/medicos/${h.medicoId}', { medicoId: '${h.medicoId}' })" class="font-medium text-slate-700 hover:underline">${h.medicoNombre}</button>
+                        • ${h.fecha}
+                      </p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">Por ${h.usuario}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
           </div>
-        </div>`;
+        </div>
+      `;
     }
 
+    // =========================================================================
+    // VISTA: PADRÓN DE MÉDICOS (/medicos)
+    // =========================================================================
     function renderPadron() {
       const list = getFilteredMedicos();
       return `
@@ -432,151 +802,300 @@
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Padrón de Médicos Auditores</h1>
-              <p class="text-sm text-slate-500">Mostrando <strong>${list.length}</strong> de ${state.db.medicos.length} registros.</p>
+              <p class="text-sm text-slate-500 mt-0.5">Mostrando <strong class="text-slate-800">${list.length}</strong> de ${state.db.medicos.length} registros.</p>
             </div>
-            <div class="flex gap-2">
-              <button onclick="exportarCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium">${Icons.download} CSV</button>
-              <button onclick="navigate('/medicos/nuevo')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium">${Icons.plus} Nueva Ficha</button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="exportarCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition shadow-sm">
+                ${Icons.download} Exportar CSV
+              </button>
+              <button onclick="navigate('/medicos/nuevo')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition shadow-sm">
+                ${Icons.plus} Nueva Ficha
+              </button>
             </div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input type="text" value="${state.filters.q}" oninput="state.filters.q=this.value; document.getElementById('padron-table-wrapper').innerHTML=renderPadronTableHTML(getFilteredMedicos());" placeholder="Buscar por nombre, matrícula, DNI..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-            <select onchange="state.filters.dependenciaId=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="lg:col-span-2 relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">${Icons.search}</span>
+              <input type="text" id="filter-q" value="${state.filters.q}" oninput="state.filters.q=this.value; renderPadronTableOnly();"
+                placeholder="Buscar por nombre, matrícula, DNI o email..."
+                class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <select onchange="state.filters.dependenciaId=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
               <option value="">Todas las dependencias</option>
-              ${state.db.dependencias.map(d => `<option value="${d.id}" ${state.filters.dependenciaId===d.id?'selected':''}>${d.nombre}</option>`).join('')}
+              ${state.db.dependencias.map(d => `<option value="${d.id}" ${state.filters.dependenciaId === d.id ? 'selected' : ''}>${d.nombre}</option>`).join('')}
             </select>
-            <select onchange="state.filters.estado=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <select onchange="state.filters.estado=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
               <option value="">Todos los estados</option>
-              <option value="activo" ${state.filters.estado==='activo'?'selected':''}>Activo</option>
-              <option value="pendiente" ${state.filters.estado==='pendiente'?'selected':''}>Pendiente</option>
-              <option value="inactivo" ${state.filters.estado==='inactivo'?'selected':''}>Inactivo</option>
+              <option value="activo" ${state.filters.estado === 'activo' ? 'selected' : ''}>Activo</option>
+              <option value="pendiente" ${state.filters.estado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+              <option value="inactivo" ${state.filters.estado === 'inactivo' ? 'selected' : ''}>Inactivo</option>
+            </select>
+            <select onchange="state.filters.completitud=this.value; render();" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-slate-900">
+              <option value="">Toda completitud</option>
+              <option value="alta" ${state.filters.completitud === 'alta' ? 'selected' : ''}>Alta (≥ 80%)</option>
+              <option value="media" ${state.filters.completitud === 'media' ? 'selected' : ''}>Media (50% - 79%)</option>
+              <option value="baja" ${state.filters.completitud === 'baja' ? 'selected' : ''}>Baja (&lt; 50%)</option>
             </select>
           </div>
-          <div id="padron-table-wrapper" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">${renderPadronTableHTML(list)}</div>
-        </div>`;
+
+          <div id="padron-table-wrapper" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            ${renderPadronTableHTML(list)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPadronTableOnly() {
+      const el = document.getElementById('padron-table-wrapper');
+      if (el) el.innerHTML = renderPadronTableHTML(getFilteredMedicos());
     }
 
     function renderPadronTableHTML(list) {
-      if (!list.length) return `<div class="p-12 text-center text-slate-500 text-sm">No se encontraron médicos.</div>`;
+      if (!list.length) {
+        return `<div class="p-12 text-center text-slate-500 text-sm">No se encontraron médicos que coincidan con los filtros aplicados.</div>`;
+      }
       return `
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
-              <th class="px-5 py-3.5">Médico</th><th class="px-4 py-3.5">Matrículas / DNI</th><th class="px-4 py-3.5">Dependencia</th><th class="px-4 py-3.5">Completitud</th><th class="px-4 py-3.5">Estado</th><th class="px-5 py-3.5 text-right">Acciones</th>
-            </tr></thead>
-            <tbody class="divide-y divide-slate-100">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="px-5 py-3.5">Médico Auditor</th>
+                <th class="px-4 py-3.5">Matrículas / DNI</th>
+                <th class="px-4 py-3.5">Dependencia y Especialidad</th>
+                <th class="px-4 py-3.5">Completitud</th>
+                <th class="px-4 py-3.5">Estado</th>
+                <th class="px-5 py-3.5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
               ${list.map(m => {
-                const c = calcularCompletitud(m);
-                return `<tr class="hover:bg-slate-50/80">
-                  <td class="px-5 py-3.5 font-semibold text-slate-900">${m.apellido}, ${m.nombre}<div class="text-xs font-normal text-slate-500">${m.email}</div></td>
-                  <td class="px-4 py-3.5 text-xs">MN: ${m.matriculaNacional||'—'} | MP: ${m.matriculaProvincial||'—'}<div class="text-slate-400">DNI ${m.dni||'—'}</div></td>
-                  <td class="px-4 py-3.5 text-xs">${getDepNombre(m.dependenciaId)}<div class="text-slate-500">${getEspNombre(m.especialidadId)}</div></td>
-                  <td class="px-4 py-3.5 text-xs font-semibold">${c}%</td>
-                  <td class="px-4 py-3.5">${badgeEstado(m.estado)}</td>
-                  <td class="px-5 py-3.5 text-right"><button onclick="navigate('/medicos/${m.id}', { medicoId: '${m.id}', tab: 'personales' })" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-xs font-semibold">Ver ficha</button></td>
-                </tr>`;
+                const comp = calcularCompletitud(m);
+                const barColor = comp >= 80 ? 'bg-emerald-500' : comp >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+                return `
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="px-5 py-3.5">
+                      <div class="flex items-center gap-3">
+                        ${m.foto
+                          ? `<img src="${m.foto}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />`
+                          : `<div class="w-9 h-9 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0">${initials(m.nombre, m.apellido)}</div>`
+                        }
+                        <div>
+                          <div class="font-semibold text-slate-900">${m.apellido}, ${m.nombre}</div>
+                          <div class="text-xs text-slate-500">${m.email || 'Sin email'}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5 text-xs text-slate-600">
+                      <div><span class="font-semibold text-slate-800">MN:</span> ${m.matriculaNacional || '—'}</div>
+                      <div><span class="font-semibold text-slate-800">MP:</span> ${m.matriculaProvincial || '—'}</div>
+                      <div class="text-slate-400">DNI ${m.dni || '—'}</div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="text-slate-800 font-medium text-xs">${getDepNombre(m.dependenciaId)}</div>
+                      <div class="text-slate-500 text-xs">${getEspNombre(m.especialidadId)}</div>
+                    </td>
+                    <td class="px-4 py-3.5 w-36">
+                      <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="font-semibold ${comp >= 80 ? 'text-emerald-700' : comp >= 50 ? 'text-amber-700' : 'text-rose-700'}">${comp}%</span>
+                      </div>
+                      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} rounded-full" style="width:${comp}%"></div>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col items-start gap-1">
+                        ${badgeEstado(m.estado)}
+                        ${m.accesoEstado !== 'activo' ? `<span class="text-[11px] text-slate-500">Acceso: ${m.accesoEstado === 'pendiente' ? 'Pendiente' : 'No creado'}</span>` : ''}
+                      </div>
+                    </td>
+                    <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                      <button onclick="navigate('/medicos/${m.id}', { medicoId: '${m.id}', tab: 'personales' })"
+                        class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 text-xs font-semibold transition">
+                        Ver ficha
+                      </button>
+                    </td>
+                  </tr>
+                `;
               }).join('')}
             </tbody>
           </table>
-        </div>`;
+        </div>
+      `;
     }
 
+    // =========================================================================
+    // VISTA: NUEVA FICHA (/medicos/nuevo)
+    // =========================================================================
     function renderNuevaFicha() {
       return `
         <div class="max-w-3xl mx-auto space-y-5">
           <div class="flex items-center gap-3">
-            <button onclick="navigate('/medicos')" class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600">${Icons.arrowLeft}</button>
-            <div><h1 class="text-2xl font-bold text-slate-900">Alta de Nueva Ficha</h1><p class="text-sm text-slate-500">Registrá un nuevo médico auditor.</p></div>
-          </div>
-          <form onsubmit="handleCrearMedico(event)" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Nombre *</label><input name="nombre" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Apellido *</label><input name="apellido" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">DNI *</label><input name="dni" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Email *</label><input name="email" type="email" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Matrícula Nacional</label><input name="matriculaNacional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Matrícula Provincial</label><input name="matriculaProvincial" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Dependencia *</label><select name="dependenciaId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">${state.db.dependencias.map(d => `<option value="${d.id}">${d.nombre}</option>`).join('')}</select></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Especialidad *</label><select name="especialidadId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">${state.db.especialidades.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('')}</select></div>
+            <button onclick="navigate('/medicos')" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600">${Icons.arrowLeft}</button>
+            <div>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Alta de Nueva Ficha</h1>
+              <p class="text-sm text-slate-500">Registrá un nuevo médico auditor en el padrón.</p>
             </div>
-            <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
-              <button type="button" onclick="navigate('/medicos')" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
-              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-slate-900">Crear ficha</button>
+          </div>
+
+          <form onsubmit="handleCrearMedico(event)" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Nombre *</label>
+                <input name="nombre" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Apellido *</label>
+                <input name="apellido" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">DNI *</label>
+                <input name="dni" required placeholder="Sin puntos" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Email institucional *</label>
+                <input name="email" type="email" required placeholder="nombre@auditoria.gob.ar" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Matrícula Nacional</label>
+                <input name="matriculaNacional" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Matrícula Provincial</label>
+                <input name="matriculaProvincial" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Dependencia *</label>
+                <select name="dependenciaId" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                  ${state.db.dependencias.map(d => `<option value="${d.id}">${d.nombre}</option>`).join('')}
+                </select></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1.5">Especialidad *</label>
+                <select name="especialidadId" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                  ${state.db.especialidades.map(e => `<option value="${e.id}">${e.nombre}</option>`).join('')}
+                </select></div>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+              <button type="button" onclick="navigate('/medicos')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancelar</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm">Crear ficha y abrir</button>
             </div>
           </form>
-        </div>`;
+        </div>
+      `;
     }
 
     async function handleCrearMedico(e) {
       e.preventDefault();
-      if (!isAdmin()) return toast('Solo administradores pueden crear fichas.', 'error');
-      const fd = new FormData(e.target), id = 'med-' + Date.now();
+      const fd = new FormData(e.target);
+      const id = 'med-' + Date.now();
       const nuevo = {
-        id, nombre: fd.get('nombre').trim(), apellido: fd.get('apellido').trim(), dni: fd.get('dni').trim(),
-        email: fd.get('email').trim(), fechaNacimiento: '', telefono: '', domicilio: '',
-        matriculaNacional: fd.get('matriculaNacional').trim(), matriculaProvincial: fd.get('matriculaProvincial').trim(),
-        dependenciaId: fd.get('dependenciaId'), especialidadId: fd.get('especialidadId'),
-        categoriaId: state.db.categorias[0]?.id || '', fechaIngreso: new Date().toISOString().slice(0, 10),
-        titulo: '', estado: 'pendiente', accesoEstado: 'sin_acceso', foto: null,
-        atencionModalidad: 'presencial', atencionSede: '', horarios: [], observaciones: ''
+        id,
+        nombre: fd.get('nombre').trim(),
+        apellido: fd.get('apellido').trim(),
+        dni: fd.get('dni').trim(),
+        email: fd.get('email').trim(),
+        fechaNacimiento: '',
+        telefono: '',
+        domicilio: '',
+        matriculaNacional: fd.get('matriculaNacional').trim(),
+        matriculaProvincial: fd.get('matriculaProvincial').trim(),
+        dependenciaId: fd.get('dependenciaId'),
+        especialidadId: fd.get('especialidadId'),
+        categoriaId: state.db.categorias[0]?.id || '',
+        fechaIngreso: new Date().toISOString().slice(0, 10),
+        titulo: '',
+        estado: 'pendiente',
+        accesoEstado: 'sin_acceso',
+        foto: null,
+        atencionModalidad: 'presencial',
+        atencionSede: '',
+        horarios: [],
+        observaciones: ''
       };
+
       if (state.auth.useSupabase) {
         const { error } = await sb.from('medicos').insert(mapMedicoToDB(nuevo));
-        if (error) return toast(`Error al crear en Supabase: ${error.message}`, 'error');
+        if (error) {
+          toast(`Error al crear en Supabase: ${error.message}`, 'error');
+          return;
+        }
       }
+
       state.db.medicos.unshift(nuevo);
       await addHistorial(id, 'Creó nueva ficha de médico auditor');
       toast(`Ficha creada para ${nuevo.nombre} ${nuevo.apellido}.`, 'success');
       navigate(`/medicos/${id}`, { medicoId: id, tab: 'personales' });
     }
 
+    // =========================================================================
+    // VISTA: DETALLE / EDICIÓN DE FICHA (/medicos/[id] y /mi-ficha)
+    // =========================================================================
     function renderFichaDetalle(medicoId) {
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) {
-        return `<div class="p-8 bg-white rounded-2xl border border-slate-200 text-center space-y-2">
-          <p class="font-semibold text-slate-800">No se encontró una ficha vinculada a tu usuario.</p>
-          <p class="text-sm text-slate-500">Si sos médico auditor, pedile al administrador que vincule tu cuenta con tu ficha.</p>
-        </div>`;
+        return `<div class="p-8 bg-white rounded-2xl border border-slate-200 text-center">No se encontró la ficha solicitada.</div>`;
       }
       if (state.printMode) return renderFichaHojaPrint(m);
 
       const comp = calcularCompletitud(m);
+      const barColor = comp >= 80 ? 'bg-emerald-500' : comp >= 50 ? 'bg-amber-500' : 'bg-rose-500';
       const tabs = [
         { id: 'personales', label: 'Datos Personales' },
         { id: 'profesionales', label: 'Datos Profesionales' },
         { id: 'horarios', label: 'Atención y Horarios' },
-        { id: 'observaciones', label: 'Observaciones' }
+        { id: 'observaciones', label: 'Observaciones' },
+        { id: 'acceso', label: 'Acceso al Portal' },
+        { id: 'historial', label: 'Historial' }
       ];
-      if (isAdmin()) {
-        tabs.push({ id: 'acceso', label: 'Acceso al Portal' });
-        tabs.push({ id: 'historial', label: 'Historial' });
-      }
 
       return `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            ${isAdmin() ? `<button onclick="navigate('/medicos')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900">${Icons.arrowLeft} Volver al padrón</button>` : `<div></div>`}
-            <button onclick="state.printMode=true; render();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium shadow-sm">${Icons.printer} Imprimir Ficha</button>
+            <button onclick="navigate('${state.route === '/mi-ficha' ? '/panel' : '/medicos'}')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900">
+              ${Icons.arrowLeft} ${state.route === '/mi-ficha' ? 'Volver al panel' : 'Volver al padrón'}
+            </button>
+            <button onclick="state.printMode=true; render();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium shadow-sm">
+              ${Icons.printer} Imprimir Ficha
+            </button>
           </div>
+
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center gap-6">
-            <div class="relative shrink-0">
-              ${m.foto ? `<img src="${m.foto}" class="w-20 h-20 rounded-2xl object-cover border border-slate-200" />` : `<div class="w-20 h-20 rounded-2xl bg-slate-900 text-white text-2xl font-bold flex items-center justify-center">${initials(m.nombre, m.apellido)}</div>`}
-              <label class="absolute -bottom-2 -right-2 p-1.5 rounded-full bg-white border border-slate-300 shadow cursor-pointer">${Icons.camera}<input type="file" accept="image/*" class="hidden" onchange="handleFotoUpload(event, '${m.id}')" /></label>
+            <div class="relative shrink-0 self-start">
+              ${m.foto
+                ? `<img src="${m.foto}" class="w-20 h-20 rounded-2xl object-cover border border-slate-200 shadow-sm" />`
+                : `<div class="w-20 h-20 rounded-2xl bg-slate-900 text-white text-2xl font-bold flex items-center justify-center shadow-sm">${initials(m.nombre, m.apellido)}</div>`
+              }
+              <label class="absolute -bottom-2 -right-2 p-1.5 rounded-full bg-white border border-slate-300 shadow cursor-pointer hover:bg-slate-50 text-slate-700" title="Cambiar foto">
+                ${Icons.camera}
+                <input type="file" accept="image/*" class="hidden" onchange="handleFotoUpload(event, '${m.id}')" />
+              </label>
             </div>
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2"><h1 class="text-2xl font-bold text-slate-900">${m.apellido}, ${m.nombre}</h1>${badgeEstado(m.estado)}</div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">${m.apellido}, ${m.nombre}</h1>
+                ${badgeEstado(m.estado)}
+              </div>
               <p class="text-sm text-slate-500 mt-1">${getEspNombre(m.especialidadId)} • ${getDepNombre(m.dependenciaId)}</p>
+              <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600 mt-2">
+                <span><strong>MN:</strong> ${m.matriculaNacional || 'Sin cargar'}</span>
+                <span><strong>MP:</strong> ${m.matriculaProvincial || 'Sin cargar'}</span>
+                <span><strong>DNI:</strong> ${m.dni || '—'}</span>
+                <span><strong>Ingreso:</strong> ${m.fechaIngreso || '—'}</span>
+              </div>
             </div>
-            <div class="md:w-48 bg-slate-50 rounded-xl p-3.5 border border-slate-100">
-              <div class="flex justify-between text-xs font-semibold mb-1"><span>Completitud</span><span>${comp}%</span></div>
-              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${comp>=80?'bg-emerald-500':comp>=50?'bg-amber-500':'bg-rose-500'}" style="width:${comp}%"></div></div>
+
+            <div class="md:w-52 shrink-0 bg-slate-50 rounded-xl p-3.5 border border-slate-100">
+              <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-600">Completitud de ficha</span>
+                <span class="${comp >= 80 ? 'text-emerald-700' : comp >= 50 ? 'text-amber-700' : 'text-rose-700'}">${comp}%</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all" style="width:${comp}%"></div>
+              </div>
             </div>
           </div>
+
           <div class="flex gap-1 overflow-x-auto pb-1 border-b border-slate-200">
-            ${tabs.map(t => `<button onclick="state.activeTab='${t.id}'; render();" class="px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 ${state.activeTab===t.id?'border-slate-900 text-slate-900 bg-white':'border-transparent text-slate-500'}">${t.label}</button>`).join('')}
+            ${tabs.map(t => `
+              <button onclick="state.activeTab='${t.id}'; render();"
+                class="px-4 py-2.5 text-sm font-medium rounded-t-xl whitespace-nowrap transition border-b-2 ${state.activeTab === t.id ? 'border-slate-900 text-slate-900 bg-white' : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/70'}">
+                ${t.label}
+              </button>
+            `).join('')}
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">${renderTabContent(m)}</div>
-        </div>`;
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+            ${renderTabContent(m)}
+          </div>
+        </div>
+      `;
     }
 
     async function handleFotoUpload(e, medicoId) {
@@ -584,352 +1103,828 @@
       if (!file) return;
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) return;
+
       if (state.auth.useSupabase) {
-        const path = `${medicoId}-${Date.now()}.${(file.name.split('.').pop() || 'png').toLowerCase()}`;
-        const { error } = await sb.storage.from('avatars').upload(path, file, { upsert: true });
-        if (!error) {
-          m.foto = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+        const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+        const path = `${medicoId}-${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from('avatars').upload(path, file, { upsert: true });
+        if (!upErr) {
+          const { data: pub } = sb.storage.from('avatars').getPublicUrl(path);
+          m.foto = pub.publicUrl;
           await sb.from('medicos').update({ foto: m.foto, updated_at: new Date().toISOString() }).eq('id', medicoId);
-          await addHistorial(medicoId, 'Actualizó fotografía');
-          toast('Foto subida a Storage.', 'success');
-          return render();
+          await addHistorial(medicoId, 'Actualizó fotografía de perfil (Storage)');
+          toast('Foto subida a Supabase Storage.', 'success');
+          render();
+          return;
         }
+        toast('Bucket "avatars" no disponible; usando copia local.', 'info');
       }
+
       const reader = new FileReader();
-      reader.onload = async () => { m.foto = reader.result; await addHistorial(medicoId, 'Actualizó fotografía'); render(); };
+      reader.onload = async () => {
+        m.foto = reader.result;
+        await addHistorial(medicoId, 'Actualizó fotografía de perfil');
+        toast('Foto actualizada.', 'success');
+        render();
+      };
       reader.readAsDataURL(file);
     }
 
     function renderTabContent(m) {
       if (state.activeTab === 'personales') {
-        return `<form onsubmit="saveTab(event, '${m.id}', 'personales')" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nombre *</label><input name="nombre" required value="${m.nombre}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Apellido *</label><input name="apellido" required value="${m.apellido}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">DNI *</label><input name="dni" required value="${m.dni}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fecha nacimiento</label><input name="fechaNacimiento" type="date" value="${m.fechaNacimiento||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono</label><input name="telefono" value="${m.telefono||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label><input name="email" type="email" required value="${m.email||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Domicilio</label><input name="domicilio" value="${m.domicilio||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-          </div>
-          <div class="pt-4 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Guardar datos personales</button></div>
-        </form>`;
+        return `
+          <form onsubmit="saveTab(event, '${m.id}', 'personales')" class="space-y-4">
+            <h2 class="text-base font-semibold text-slate-900 mb-3">Datos Personales</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nombre *</label>
+                <input name="nombre" required value="${m.nombre}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Apellido *</label>
+                <input name="apellido" required value="${m.apellido}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">DNI *</label>
+                <input name="dni" required value="${m.dni}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fecha de nacimiento</label>
+                <input name="fechaNacimiento" type="date" value="${m.fechaNacimiento || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono</label>
+                <input name="telefono" value="${m.telefono || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+                <input name="email" type="email" required value="${m.email || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Domicilio</label>
+                <input name="domicilio" value="${m.domicilio || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+            </div>
+            <div class="pt-4 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Guardar datos personales</button>
+            </div>
+          </form>
+        `;
       }
+
       if (state.activeTab === 'profesionales') {
-        return `<form onsubmit="saveTab(event, '${m.id}', 'profesionales')" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Matrícula Nacional</label><input name="matriculaNacional" value="${m.matriculaNacional||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Matrícula Provincial</label><input name="matriculaProvincial" value="${m.matriculaProvincial||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Especialidad</label><select name="especialidadId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">${state.db.especialidades.map(e=>`<option value="${e.id}" ${m.especialidadId===e.id?'selected':''}>${e.nombre}</option>`).join('')}</select></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Dependencia</label><select name="dependenciaId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">${state.db.dependencias.map(d=>`<option value="${d.id}" ${m.dependenciaId===d.id?'selected':''}>${d.nombre}</option>`).join('')}</select></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Categoría</label><select name="categoriaId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">${state.db.categorias.map(c=>`<option value="${c.id}" ${m.categoriaId===c.id?'selected':''}>${c.nombre}</option>`).join('')}</select></div>
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fecha ingreso</label><input name="fechaIngreso" type="date" value="${m.fechaIngreso||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Título profesional</label><input name="titulo" value="${m.titulo||''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
-            ${isAdmin() ? `<div><label class="block text-xs font-semibold text-slate-600 mb-1">Estado</label><select name="estado" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white"><option value="activo" ${m.estado==='activo'?'selected':''}>Activo</option><option value="pendiente" ${m.estado==='pendiente'?'selected':''}>Pendiente</option><option value="inactivo" ${m.estado==='inactivo'?'selected':''}>Inactivo</option></select></div>` : ''}
-          </div>
-          <div class="pt-4 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Guardar datos profesionales</button></div>
-        </form>`;
+        return `
+          <form onsubmit="saveTab(event, '${m.id}', 'profesionales')" class="space-y-4">
+            <h2 class="text-base font-semibold text-slate-900 mb-3">Datos Profesionales</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Matrícula Nacional</label>
+                <input name="matriculaNacional" value="${m.matriculaNacional || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Matrícula Provincial</label>
+                <input name="matriculaProvincial" value="${m.matriculaProvincial || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Especialidad</label>
+                <select name="especialidadId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                  ${state.db.especialidades.map(e => `<option value="${e.id}" ${m.especialidadId === e.id ? 'selected' : ''}>${e.nombre}</option>`).join('')}
+                </select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Dependencia</label>
+                <select name="dependenciaId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                  ${state.db.dependencias.map(d => `<option value="${d.id}" ${m.dependenciaId === d.id ? 'selected' : ''}>${d.nombre}</option>`).join('')}
+                </select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Categoría</label>
+                <select name="categoriaId" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                  ${state.db.categorias.map(c => `<option value="${c.id}" ${m.categoriaId === c.id ? 'selected' : ''}>${c.nombre}</option>`).join('')}
+                </select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Fecha de ingreso</label>
+                <input name="fechaIngreso" type="date" value="${m.fechaIngreso || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Título profesional</label>
+                <input name="titulo" value="${m.titulo || ''}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" /></div>
+              ${state.auth.rol === 'administrador' ? `
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Estado de la ficha</label>
+                  <select name="estado" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-slate-900 focus:outline-none">
+                    <option value="activo" ${m.estado === 'activo' ? 'selected' : ''}>Activo</option>
+                    <option value="pendiente" ${m.estado === 'pendiente' ? 'selected' : ''}>Pendiente</option>
+                    <option value="inactivo" ${m.estado === 'inactivo' ? 'selected' : ''}>Inactivo</option>
+                  </select></div>
+              ` : ''}
+            </div>
+            <div class="pt-4 flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Guardar datos profesionales</button>
+            </div>
+          </form>
+        `;
       }
+
       if (state.activeTab === 'horarios') {
-        return `<div class="space-y-6">
-          <form onsubmit="saveTab(event, '${m.id}', 'atencion')" class="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-5 border-b border-slate-100">
-            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Modalidad</label><select name="atencionModalidad" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white"><option value="presencial" ${m.atencionModalidad==='presencial'?'selected':''}>Presencial</option><option value="remoto" ${m.atencionModalidad==='remoto'?'selected':''}>Remoto</option><option value="mixta" ${m.atencionModalidad==='mixta'?'selected':''}>Mixta</option></select></div>
-            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Sede</label><div class="flex gap-2"><input name="atencionSede" value="${m.atencionSede||''}" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" /><button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Guardar</button></div></div>
-          </form>
-          <div class="space-y-2">${(m.horarios||[]).map(h=>`<div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"><span><strong>${h.dia}</strong> ${h.desde} a ${h.hasta} hs (${h.modalidad})</span><button onclick="deleteHorario('${m.id}','${h.id}')" class="p-1.5 text-rose-600">${Icons.trash}</button></div>`).join('') || '<p class="text-sm text-slate-500 italic">Sin horarios cargados.</p>'}</div>
-          <form onsubmit="addHorario(event, '${m.id}')" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <select name="dia" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option></select>
-            <input name="desde" type="time" value="08:30" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
-            <input name="hasta" type="time" value="13:30" required class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" />
-            <select name="modalidad" class="px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white"><option value="presencial">Presencial</option><option value="remoto">Remoto</option></select>
-            <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+ Agregar</button>
-          </form>
-        </div>`;
+        return `
+          <div class="space-y-6">
+            <form onsubmit="saveTab(event, '${m.id}', 'atencion')" class="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Modalidad de atención</label>
+                <select name="atencionModalidad" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="presencial" ${m.atencionModalidad === 'presencial' ? 'selected' : ''}>Presencial</option>
+                  <option value="remoto" ${m.atencionModalidad === 'remoto' ? 'selected' : ''}>Remoto</option>
+                  <option value="mixta" ${m.atencionModalidad === 'mixta' ? 'selected' : ''}>Mixta</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Sede / Consultorio asignado</label>
+                <div class="flex gap-2">
+                  <input name="atencionSede" value="${m.atencionSede || ''}" placeholder="Ej: Sede Central - Consultorio 3" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Guardar</button>
+                </div>
+              </div>
+            </form>
+
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 mb-3">Franjas horarias</h3>
+              <div class="space-y-2 mb-4">
+                ${(m.horarios || []).length === 0 ? `<p class="text-sm text-slate-500 italic">No hay horarios cargados.</p>` : ''}
+                ${(m.horarios || []).map(h => `
+                  <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+                    <div class="flex items-center gap-3">
+                      <span class="text-slate-400">${Icons.clock}</span>
+                      <span class="font-semibold text-slate-800">${h.dia}</span>
+                      <span class="text-slate-600">${h.desde} a ${h.hasta} hs</span>
+                      <span class="px-2 py-0.5 rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-600 capitalize">${h.modalidad}</span>
+                    </div>
+                    <button onclick="deleteHorario('${m.id}', '${h.id}')" class="p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg transition">${Icons.trash}</button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <form onsubmit="addHorario(event, '${m.id}')" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Día</label>
+                  <select name="dia" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                    <option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option>
+                  </select></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Desde</label>
+                  <input name="desde" type="time" value="08:30" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Hasta</label>
+                  <input name="hasta" type="time" value="13:30" required class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Modalidad</label>
+                  <select name="modalidad" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
+                    <option value="presencial">Presencial</option>
+                    <option value="remoto">Remoto</option>
+                  </select></div>
+                <button type="submit" class="col-span-2 sm:col-span-1 py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">+ Agregar</button>
+              </form>
+            </div>
+          </div>
+        `;
       }
+
       if (state.activeTab === 'observaciones') {
-        return `<form onsubmit="saveTab(event, '${m.id}', 'observaciones')" class="space-y-4">
-          <textarea name="observaciones" rows="5" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm">${m.observaciones||''}</textarea>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Guardar observaciones</button></div>
-        </form>`;
+        return `
+          <form onsubmit="saveTab(event, '${m.id}', 'observaciones')" class="space-y-4">
+            <h2 class="text-base font-semibold text-slate-900">Observaciones internas</h2>
+            <textarea name="observaciones" rows="5" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900 focus:outline-none" placeholder="Escribí observaciones relevantes...">${m.observaciones || ''}</textarea>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">Guardar observaciones</button>
+            </div>
+          </form>
+        `;
       }
-      if (state.activeTab === 'acceso' && isAdmin()) {
-        return `<div class="p-5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-          <div><div class="text-xs font-semibold text-slate-500 uppercase">Acceso al portal</div><div class="mt-2 flex items-center gap-3">${badgeEstado(m.accesoEstado)}<span class="text-sm font-medium">${m.email}</span></div></div>
-          ${m.accesoEstado!=='activo'?`<button onclick="gestionarAcceso('${m.id}','activar')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Habilitar</button>`:`<button onclick="sb.auth.resetPasswordForEmail('${m.email}').then(()=>toast('Enlace enviado','info'))" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">Resetear clave</button>`}
-        </div>`;
+
+      if (state.activeTab === 'acceso') {
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Estado de acceso al portal</p>
+                <div class="mt-2 flex items-center gap-3">
+                  ${badgeEstado(m.accesoEstado)}
+                  <span class="text-sm text-slate-700 font-medium">${m.email || 'Sin correo asociado'}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${m.accesoEstado !== 'activo'
+                  ? `<button onclick="gestionarAcceso('${m.id}', 'activar')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Habilitar acceso</button>`
+                  : `<button onclick="sb.auth.resetPasswordForEmail('${m.email}').then(()=>toast('Enlace de reset enviado a ${m.email}','info'));" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">Resetear contraseña</button>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
       }
-      if (state.activeTab === 'historial' && isAdmin()) {
+
+      if (state.activeTab === 'historial') {
         const items = state.db.historial.filter(h => h.medicoId === m.id);
-        return `<div class="divide-y divide-slate-100">${items.map(h=>`<div class="py-3 text-sm"><p class="font-medium">${h.accion}</p><p class="text-xs text-slate-500">${h.fecha} • ${h.usuario}</p></div>`).join('') || '<p class="text-sm text-slate-500">Sin movimientos.</p>'}</div>`;
+        return `
+          <div class="space-y-4">
+            <h2 class="text-base font-semibold text-slate-900">Historial de modificaciones</h2>
+            ${items.length === 0 ? `<p class="text-sm text-slate-500">No hay movimientos registrados para esta ficha.</p>` : `
+              <div class="divide-y divide-slate-100">
+                ${items.map(h => `
+                  <div class="py-3 flex items-start gap-3 text-sm">
+                    <span class="text-slate-400 mt-0.5">${Icons.history}</span>
+                    <div>
+                      <p class="font-medium text-slate-800">${h.accion}</p>
+                      <p class="text-xs text-slate-500 mt-0.5">${h.fecha} • Realizado por <strong>${h.usuario}</strong></p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
       }
-      return '';
     }
 
     async function saveTab(e, medicoId, tab) {
       e.preventDefault();
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) return;
-      for (const [k, v] of new FormData(e.target).entries()) m[k] = typeof v === 'string' ? v.trim() : v;
+      const fd = new FormData(e.target);
+      for (const [k, v] of fd.entries()) {
+        m[k] = typeof v === 'string' ? v.trim() : v;
+      }
+
       if (state.auth.useSupabase) {
         const { error } = await sb.from('medicos').upsert(mapMedicoToDB(m));
-        if (error) return toast(`Error: ${error.message}`, 'error');
+        if (error) {
+          toast(`Error al guardar en Supabase: ${error.message}`, 'error');
+          return;
+        }
       }
-      await addHistorial(medicoId, `Actualizó ${tab}`);
-      toast('Cambios guardados.', 'success');
+
+      const labels = {
+        personales: 'Actualizó datos personales',
+        profesionales: 'Actualizó datos profesionales',
+        atencion: 'Actualizó modalidad y sede de atención',
+        observaciones: 'Actualizó observaciones internas'
+      };
+      await addHistorial(medicoId, labels[tab] || 'Modificó la ficha');
+      toast('Cambios guardados correctamente.', 'success');
       render();
     }
 
     async function addHorario(e, medicoId) {
       e.preventDefault();
       const m = state.db.medicos.find(x => x.id === medicoId);
+      if (!m) return;
       const fd = new FormData(e.target);
-      const h = { id: 'h-' + Date.now(), dia: fd.get('dia'), desde: fd.get('desde'), hasta: fd.get('hasta'), modalidad: fd.get('modalidad') };
+      const nuevoH = {
+        id: 'h-' + Date.now(),
+        dia: fd.get('dia'),
+        desde: fd.get('desde'),
+        hasta: fd.get('hasta'),
+        modalidad: fd.get('modalidad')
+      };
+
       if (state.auth.useSupabase) {
-        const { error } = await sb.from('horarios_atencion').insert({ id: h.id, medico_id: medicoId, dia: h.dia, desde: h.desde, hasta: h.hasta, modalidad: h.modalidad });
-        if (error) return toast(`Error: ${error.message}`, 'error');
+        const { error } = await sb.from('horarios_atencion').insert({
+          id: nuevoH.id,
+          medico_id: medicoId,
+          dia: nuevoH.dia,
+          desde: nuevoH.desde,
+          hasta: nuevoH.hasta,
+          modalidad: nuevoH.modalidad
+        });
+        if (error) {
+          toast(`Error al agregar horario: ${error.message}`, 'error');
+          return;
+        }
       }
-      m.horarios = m.horarios || []; m.horarios.push(h);
-      toast('Horario agregado.', 'success'); render();
+
+      m.horarios = m.horarios || [];
+      m.horarios.push(nuevoH);
+      await addHistorial(medicoId, `Agregó horario (${nuevoH.dia} ${nuevoH.desde}-${nuevoH.hasta})`);
+      toast('Horario agregado.', 'success');
+      render();
     }
 
     async function deleteHorario(medicoId, horarioId) {
       const m = state.db.medicos.find(x => x.id === medicoId);
+      if (!m) return;
+
       if (state.auth.useSupabase) {
         const { error } = await sb.from('horarios_atencion').delete().eq('id', horarioId);
-        if (error) return toast(`Error: ${error.message}`, 'error');
+        if (error) {
+          toast(`Error al eliminar horario: ${error.message}`, 'error');
+          return;
+        }
       }
+
       m.horarios = m.horarios.filter(h => h.id !== horarioId);
-      toast('Horario eliminado.', 'info'); render();
+      await addHistorial(medicoId, 'Eliminó un horario de atención');
+      toast('Horario eliminado.', 'info');
+      render();
     }
 
-    async function gestionarAcceso(medicoId) {
+    async function gestionarAcceso(medicoId, accion) {
       const m = state.db.medicos.find(x => x.id === medicoId);
       if (!m) return;
-      if (state.auth.useSupabase) {
-        const { error } = await sb.from('medicos').update({ acceso_estado: 'activo' }).eq('id', medicoId);
-        if (error) return toast(`Error: ${error.message}`, 'error');
+      if (accion === 'activar') {
+        m.accesoEstado = 'activo';
+        if (state.auth.useSupabase) {
+          const { error } = await sb.from('medicos').update({ acceso_estado: 'activo' }).eq('id', medicoId);
+          if (error) {
+            toast(`Error en Supabase: ${error.message}`, 'error');
+            return;
+          }
+        }
+        await addHistorial(medicoId, 'Habilitó el acceso al portal');
+        toast('Acceso al portal habilitado correctamente.', 'success');
       }
-      m.accesoEstado = 'activo';
-      toast('Acceso habilitado.', 'success'); render();
+      render();
     }
 
+    // =========================================================================
+    // VISTA DE IMPRESIÓN (FichaHoja)
+    // =========================================================================
     function renderFichaHojaPrint(m) {
-      return `<div class="space-y-4">
-        <div class="no-print flex items-center justify-between bg-slate-900 text-white px-5 py-3 rounded-2xl">
-          <span class="text-sm">Vista previa de impresión</span>
-          <div class="flex gap-2">
-            <button onclick="state.printMode=false; render();" class="px-3.5 py-1.5 rounded-xl bg-slate-700 text-xs font-semibold">Volver</button>
-            <button onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-semibold">Imprimir / PDF</button>
+      return `
+        <div class="space-y-4">
+          <div class="no-print flex items-center justify-between bg-slate-900 text-white px-5 py-3 rounded-2xl shadow">
+            <span class="text-sm font-medium">Vista previa de impresión (FichaHoja)</span>
+            <div class="flex gap-2">
+              <button onclick="state.printMode=false; render();" class="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold">Volver</button>
+              <button onclick="window.print()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5">${Icons.printer} Imprimir / Guardar PDF</button>
+            </div>
+          </div>
+
+          <div class="print-sheet bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 shadow-sm max-w-4xl mx-auto">
+            <div class="flex items-start justify-between border-b-2 border-slate-900 pb-5 mb-6">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-slate-500">Portal de Médicos Auditores</p>
+                <h1 class="text-2xl font-bold text-slate-900 mt-1">Ficha Individual de Médico Auditor</h1>
+              </div>
+              <div class="text-right text-xs text-slate-500">
+                <p>Emitido: ${nowFormatted()}</p>
+                <p class="mt-0.5 font-semibold text-slate-800">Estado: ${m.estado.toUpperCase()}</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-y-4 gap-x-8 text-sm mb-6">
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">Apellido y Nombre</span><strong>${m.apellido}, ${m.nombre}</strong></div>
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">DNI</span><strong>${m.dni || '—'}</strong></div>
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">Matrícula Nacional</span><strong>${m.matriculaNacional || '—'}</strong></div>
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">Matrícula Provincial</span><strong>${m.matriculaProvincial || '—'}</strong></div>
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">Especialidad</span><strong>${getEspNombre(m.especialidadId)}</strong></div>
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">Dependencia</span><strong>${getDepNombre(m.dependenciaId)}</strong></div>
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">Email</span><strong>${m.email || '—'}</strong></div>
+              <div><span class="text-xs text-slate-500 uppercase font-semibold block">Teléfono</span><strong>${m.telefono || '—'}</strong></div>
+              <div class="col-span-2"><span class="text-xs text-slate-500 uppercase font-semibold block">Domicilio</span><strong>${m.domicilio || '—'}</strong></div>
+              <div class="col-span-2"><span class="text-xs text-slate-500 uppercase font-semibold block">Título</span><strong>${m.titulo || '—'}</strong></div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-5 mb-6">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Atención y Horarios (${m.atencionModalidad})</h2>
+              <p class="text-sm text-slate-700 mb-2"><strong>Sede:</strong> ${m.atencionSede || 'Sin sede especificada'}</p>
+              <ul class="text-sm text-slate-700 space-y-1 list-disc pl-5">
+                ${(m.horarios || []).length ? m.horarios.map(h => `<li>${h.dia}: ${h.desde} a ${h.hasta} hs (${h.modalidad})</li>`).join('') : '<li>Sin horarios registrados</li>'}
+              </ul>
+            </div>
+
+            <div class="border-t border-slate-200 pt-5">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Observaciones</h2>
+              <p class="text-sm text-slate-700">${m.observaciones || 'Sin observaciones.'}</p>
+            </div>
           </div>
         </div>
-        <div class="print-sheet bg-white rounded-2xl border border-slate-200 p-8 max-w-4xl mx-auto">
-          <h1 class="text-2xl font-bold border-b-2 border-slate-900 pb-4 mb-6">Ficha Individual de Médico Auditor</h1>
-          <div class="grid grid-cols-2 gap-4 text-sm">
-            <div><span class="text-xs text-slate-500 block">Apellido y Nombre</span><strong>${m.apellido}, ${m.nombre}</strong></div>
-            <div><span class="text-xs text-slate-500 block">DNI</span><strong>${m.dni||'—'}</strong></div>
-            <div><span class="text-xs text-slate-500 block">MN / MP</span><strong>${m.matriculaNacional||'—'} / ${m.matriculaProvincial||'—'}</strong></div>
-            <div><span class="text-xs text-slate-500 block">Especialidad</span><strong>${getEspNombre(m.especialidadId)}</strong></div>
-            <div><span class="text-xs text-slate-500 block">Dependencia</span><strong>${getDepNombre(m.dependenciaId)}</strong></div>
-            <div><span class="text-xs text-slate-500 block">Email</span><strong>${m.email||'—'}</strong></div>
-          </div>
-        </div>
-      </div>`;
+      `;
     }
 
+    // =========================================================================
+    // VISTAS DE ADMINISTRACIÓN
+    // =========================================================================
     function renderAdminUsuarios() {
-      return `<div class="space-y-5">
-        <h1 class="text-2xl font-bold text-slate-900">Gestión de Usuarios</h1>
-        <form onsubmit="addUsuario(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-          <input name="nombre" required placeholder="Nombre completo" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          <input name="email" type="email" required placeholder="Email" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          <select name="rol" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"><option value="medico">Médico Auditor</option><option value="administrador">Administrador</option></select>
-          <button type="submit" class="py-2 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold">+ Crear</button>
-        </form>
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead><tr class="bg-slate-50 border-b text-xs uppercase text-slate-500"><th class="px-5 py-3">Usuario</th><th class="px-4 py-3">Rol</th><th class="px-4 py-3">Estado</th><th class="px-5 py-3 text-right">Acciones</th></tr></thead>
-            <tbody class="divide-y">${state.db.usuarios.map(u=>`<tr><td class="px-5 py-3 font-semibold">${u.nombre}<div class="text-xs font-normal text-slate-500">${u.email}</div></td><td class="px-4 py-3 capitalize">${u.rol}</td><td class="px-4 py-3">${badgeEstado(u.estado)}</td><td class="px-5 py-3 text-right"><button onclick="deleteUsuario('${u.id}')" class="text-xs font-semibold text-rose-600">Eliminar</button></td></tr>`).join('')}</tbody>
-          </table>
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Gestión de Usuarios</h1>
+            <p class="text-sm text-slate-500">Cuentas habilitadas, roles y permisos del portal.</p>
+          </div>
+
+          <form onsubmit="addUsuario(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo *</label>
+              <input name="nombre" required placeholder="Dr. Juan Pérez" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+              <input name="email" type="email" required placeholder="j.perez@auditoria.gob.ar" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Rol</label>
+              <select name="rol" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="medico">Médico Auditor</option>
+                <option value="administrador">Administrador</option>
+              </select></div>
+            <button type="submit" class="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">+ Crear usuario</button>
+          </form>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                  <th class="px-5 py-3.5">Usuario</th>
+                  <th class="px-4 py-3.5">Rol</th>
+                  <th class="px-4 py-3.5">Estado</th>
+                  <th class="px-4 py-3.5">Último acceso</th>
+                  <th class="px-5 py-3.5 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.db.usuarios.map(u => `
+                  <tr>
+                    <td class="px-5 py-3.5"><div class="font-semibold text-slate-900">${u.nombre}</div><div class="text-xs text-slate-500">${u.email}</div></td>
+                    <td class="px-4 py-3.5">
+                      <select
+                        onchange="changeUsuarioRol('${u.id}', this.value)"
+                        class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-medium bg-white text-slate-800 focus:ring-2 focus:ring-slate-900 focus:outline-none"
+                      >
+                        <option value="medico" ${u.rol === 'medico' ? 'selected' : ''}>Médico Auditor</option>
+                        <option value="administrador" ${u.rol === 'administrador' ? 'selected' : ''}>Administrador</option>
+                      </select>
+                    </td>
+                    <td class="px-4 py-3.5">${badgeEstado(u.estado)}</td>
+                    <td class="px-4 py-3.5 text-xs text-slate-500">${u.ultimoAcceso || 'Nunca'}</td>
+                    <td class="px-5 py-3.5 text-right space-x-2">
+                      <button onclick="sb.auth.resetPasswordForEmail('${u.email}').then(()=>toast('Reset enviado a ${u.email}', 'info'))" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Reset clave</button>
+                      <button onclick="deleteUsuario('${u.id}')" class="text-xs font-semibold text-rose-600 hover:text-rose-800">Eliminar</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>`;
+      `;
+    }
+
+    async function changeUsuarioRol(userId, nuevoRol) {
+      if (state.auth.rol !== 'administrador') {
+        toast('Solo un administrador puede cambiar roles.', 'error');
+        render();
+        return;
+      }
+
+      const usuario = state.db.usuarios.find(u => u.id === userId);
+      if (!usuario) return;
+
+      const rolAnterior = usuario.rol;
+      usuario.rol = nuevoRol;
+      saveData();
+
+      if (state.auth.useSupabase) {
+        const { error } = await sb
+          .from('usuarios_portal')
+          .update({ rol: nuevoRol })
+          .eq('id', userId);
+
+        if (error) {
+          usuario.rol = rolAnterior;
+          saveData();
+          toast(`No se pudo actualizar el rol: ${error.message}`, 'error');
+          render();
+          return;
+        }
+      }
+
+      if (
+        usuario.email &&
+        state.auth.usuarioEmail &&
+        usuario.email.toLowerCase() === state.auth.usuarioEmail.toLowerCase()
+      ) {
+        state.auth.rol = nuevoRol;
+        if (nuevoRol !== 'administrador' && state.route.startsWith('/admin')) {
+          state.route = '/mi-ficha';
+        }
+      }
+
+      toast(`Rol de ${usuario.nombre} actualizado a ${nuevoRol}.`, 'success');
+      render();
     }
 
     async function addUsuario(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const nuevo = { id: 'usr-' + Date.now(), nombre: fd.get('nombre').trim(), email: fd.get('email').trim(), rol: fd.get('rol'), estado: 'activo' };
+      const nuevo = {
+        id: 'usr-' + Date.now(),
+        nombre: fd.get('nombre').trim(),
+        email: fd.get('email').trim(),
+        rol: fd.get('rol'),
+        estado: 'activo',
+        ultimoAcceso: null
+      };
       if (state.auth.useSupabase) {
-        const { error } = await sb.from('usuarios_portal').insert(nuevo);
-        if (error) return toast(`Error: ${error.message}`, 'error');
+        const { error } = await sb.from('usuarios_portal').insert({
+          id: nuevo.id,
+          nombre: nuevo.nombre,
+          email: nuevo.email,
+          rol: nuevo.rol,
+          estado: nuevo.estado
+        });
+        if (error) {
+          toast(`Error al crear usuario: ${error.message}`, 'error');
+          return;
+        }
       }
-      state.db.usuarios.unshift(nuevo); saveData(); toast('Usuario creado.', 'success'); render();
+      state.db.usuarios.unshift(nuevo);
+      saveData();
+      toast('Usuario creado correctamente.', 'success');
+      render();
     }
 
     function deleteUsuario(id) {
-      openConfirm({ title: 'Eliminar usuario', message: '¿Eliminar este usuario?', danger: true, confirmText: 'Eliminar', onConfirm: async () => {
-        if (state.auth.useSupabase) {
-          const { error } = await sb.from('usuarios_portal').delete().eq('id', id);
-          if (error) return toast(`Error: ${error.message}`, 'error');
+      openConfirm({
+        title: 'Eliminar usuario',
+        message: '¿Estás seguro de que querés eliminar este usuario del portal?',
+        danger: true,
+        confirmText: 'Eliminar',
+        onConfirm: async () => {
+          if (state.auth.useSupabase) {
+            const { error } = await sb.from('usuarios_portal').delete().eq('id', id);
+            if (error) return toast(`Error: ${error.message}`, 'error');
+          }
+          state.db.usuarios = state.db.usuarios.filter(u => u.id !== id);
+          saveData();
+          toast('Usuario eliminado.', 'info');
+          render();
         }
-        state.db.usuarios = state.db.usuarios.filter(u => u.id !== id); saveData(); render();
-      }});
+      });
     }
 
     function renderAdminDependencias() {
-      return `<div class="space-y-5">
-        <h1 class="text-2xl font-bold text-slate-900">Dependencias y Sedes</h1>
-        <form onsubmit="addDependencia(event)" class="bg-white rounded-2xl border border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input name="nombre" required placeholder="Nombre" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          <input name="codigo" required placeholder="Código" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          <input name="direccion" placeholder="Dirección" class="px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          <button type="submit" class="py-2 px-4 rounded-xl bg-slate-900 text-white text-sm font-semibold">+ Agregar</button>
-        </form>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.db.dependencias.map(d=>`<div class="bg-white rounded-2xl border p-5 flex justify-between"><div><span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100">${d.codigo}</span><h3 class="font-semibold mt-1">${d.nombre}</h3><p class="text-xs text-slate-500">${d.direccion||''}</p></div><button onclick="deleteDependencia('${d.id}')" class="text-rose-600">${Icons.trash}</button></div>`).join('')}</div>
-      </div>`;
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Dependencias y Sedes</h1>
+            <p class="text-sm text-slate-500">Administración de delegaciones y sedes regionales.</p>
+          </div>
+          <form onsubmit="addDependencia(event)" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nombre *</label>
+              <input name="nombre" required placeholder="Ej: Delegación Salta" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Código *</label>
+              <input name="codigo" required placeholder="SLA-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Dirección</label>
+              <input name="direccion" placeholder="Av. Belgrano 500" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+            <button type="submit" class="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">+ Agregar sede</button>
+          </form>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.db.dependencias.map(d => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between gap-4">
+                <div>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${d.codigo}</span>
+                  <h3 class="text-base font-semibold text-slate-900 mt-1.5">${d.nombre}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${d.direccion || 'Sin dirección'}</p>
+                </div>
+                <button onclick="deleteDependencia('${d.id}')" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition">${Icons.trash}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
     }
 
     async function addDependencia(e) {
-      e.preventDefault(); const fd = new FormData(e.target);
-      const n = { id: 'dep-' + Date.now(), nombre: fd.get('nombre').trim(), codigo: fd.get('codigo').trim().toUpperCase(), direccion: fd.get('direccion').trim(), activa: true };
-      if (state.auth.useSupabase) { const { error } = await sb.from('dependencias').insert(n); if (error) return toast(error.message, 'error'); }
-      state.db.dependencias.push(n); saveData(); render();
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nueva = {
+        id: 'dep-' + Date.now(),
+        nombre: fd.get('nombre').trim(),
+        codigo: fd.get('codigo').trim().toUpperCase(),
+        direccion: fd.get('direccion').trim(),
+        activa: true
+      };
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('dependencias').insert(nueva);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.dependencias.push(nueva);
+      saveData();
+      toast('Dependencia agregada.', 'success');
+      render();
     }
-    async function deleteDependencia(id) {
-      if (state.auth.useSupabase) { const { error } = await sb.from('dependencias').delete().eq('id', id); if (error) return toast(error.message, 'error'); }
-      state.db.dependencias = state.db.dependencias.filter(d => d.id !== id); saveData(); render();
+
+    function deleteDependencia(id) {
+      openConfirm({
+        title: 'Eliminar dependencia',
+        message: 'Se eliminará esta sede del catálogo de dependencias.',
+        danger: true,
+        confirmText: 'Eliminar',
+        onConfirm: async () => {
+          if (state.auth.useSupabase) {
+            const { error } = await sb.from('dependencias').delete().eq('id', id);
+            if (error) return toast(`Error: ${error.message}`, 'error');
+          }
+          state.db.dependencias = state.db.dependencias.filter(d => d.id !== id);
+          saveData();
+          toast('Dependencia eliminada.', 'info');
+          render();
+        }
+      });
     }
 
     function renderAdminCatalogos() {
-      return `<div class="space-y-6">
-        <h1 class="text-2xl font-bold text-slate-900">Catálogos del Sistema</h1>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-2xl border p-6 space-y-4">
-            <h2 class="font-semibold">Especialidades</h2>
-            <form onsubmit="addEspecialidad(event)" class="flex gap-2"><input name="nombre" required placeholder="Nueva especialidad..." class="flex-1 px-3 py-2 rounded-xl border text-sm" /><button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Agregar</button></form>
-            <ul class="divide-y">${state.db.especialidades.map(e=>`<li class="py-2 flex justify-between text-sm"><span>${e.nombre}</span><button onclick="deleteEspecialidad('${e.id}')" class="text-rose-500 text-xs font-semibold">Quitar</button></li>`).join('')}</ul>
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Catálogos del Sistema</h1>
+            <p class="text-sm text-slate-500">Especialidades médicas y categorías de auditoría.</p>
           </div>
-          <div class="bg-white rounded-2xl border p-6 space-y-4">
-            <h2 class="font-semibold">Categorías</h2>
-            <form onsubmit="addCategoria(event)" class="flex gap-2"><input name="nombre" required placeholder="Nueva categoría..." class="flex-1 px-3 py-2 rounded-xl border text-sm" /><button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Agregar</button></form>
-            <ul class="divide-y">${state.db.categorias.map(c=>`<li class="py-2 flex justify-between text-sm"><span>${c.nombre}</span><button onclick="deleteCategoria('${c.id}')" class="text-rose-500 text-xs font-semibold">Quitar</button></li>`).join('')}</ul>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h2 class="text-base font-semibold text-slate-900">Especialidades</h2>
+              <form onsubmit="addEspecialidad(event)" class="flex gap-2">
+                <input name="nombre" required placeholder="Nueva especialidad..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Agregar</button>
+              </form>
+              <ul class="divide-y divide-slate-100">
+                ${state.db.especialidades.map(e => `
+                  <li class="py-2.5 flex items-center justify-between text-sm">
+                    <span class="font-medium text-slate-800">${e.nombre}</span>
+                    <button onclick="deleteEspecialidad('${e.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Quitar</button>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+              <h2 class="text-base font-semibold text-slate-900">Categorías</h2>
+              <form onsubmit="addCategoria(event)" class="flex gap-2">
+                <input name="nombre" required placeholder="Nueva categoría..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Agregar</button>
+              </form>
+              <ul class="divide-y divide-slate-100">
+                ${state.db.categorias.map(c => `
+                  <li class="py-2.5 flex items-center justify-between text-sm">
+                    <span class="font-medium text-slate-800">${c.nombre}</span>
+                    <button onclick="deleteCategoria('${c.id}')" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">Quitar</button>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
           </div>
         </div>
-      </div>`;
+      `;
     }
 
     async function addEspecialidad(e) {
-      e.preventDefault(); const nombre = new FormData(e.target).get('nombre').trim();
-      const n = { id: 'esp-' + Date.now(), nombre, codigo: nombre.slice(0, 3).toUpperCase() };
-      if (state.auth.useSupabase) { const { error } = await sb.from('especialidades').insert(n); if (error) return toast(error.message, 'error'); }
-      state.db.especialidades.push(n); saveData(); render();
-    }
-    async function deleteEspecialidad(id) {
-      if (state.auth.useSupabase) { const { error } = await sb.from('especialidades').delete().eq('id', id); if (error) return toast(error.message, 'error'); }
-      state.db.especialidades = state.db.especialidades.filter(x => x.id !== id); saveData(); render();
-    }
-    async function addCategoria(e) {
-      e.preventDefault(); const nombre = new FormData(e.target).get('nombre').trim();
-      const n = { id: 'cat-' + Date.now(), nombre };
-      if (state.auth.useSupabase) { const { error } = await sb.from('categorias').insert(n); if (error) return toast(error.message, 'error'); }
-      state.db.categorias.push(n); saveData(); render();
-    }
-    async function deleteCategoria(id) {
-      if (state.auth.useSupabase) { const { error } = await sb.from('categorias').delete().eq('id', id); if (error) return toast(error.message, 'error'); }
-      state.db.categorias = state.db.categorias.filter(x => x.id !== id); saveData(); render();
+      e.preventDefault();
+      const nombre = new FormData(e.target).get('nombre').trim();
+      const nueva = { id: 'esp-' + Date.now(), nombre, codigo: nombre.slice(0, 3).toUpperCase() };
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('especialidades').insert(nueva);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.especialidades.push(nueva);
+      saveData();
+      toast('Especialidad agregada.', 'success');
+      render();
     }
 
+    async function deleteEspecialidad(id) {
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('especialidades').delete().eq('id', id);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.especialidades = state.db.especialidades.filter(x => x.id !== id);
+      saveData();
+      toast('Especialidad eliminada.', 'info');
+      render();
+    }
+
+    async function addCategoria(e) {
+      e.preventDefault();
+      const nombre = new FormData(e.target).get('nombre').trim();
+      const nueva = { id: 'cat-' + Date.now(), nombre };
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('categorias').insert(nueva);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.categorias.push(nueva);
+      saveData();
+      toast('Categoría agregada.', 'success');
+      render();
+    }
+
+    async function deleteCategoria(id) {
+      if (state.auth.useSupabase) {
+        const { error } = await sb.from('categorias').delete().eq('id', id);
+        if (error) return toast(`Error: ${error.message}`, 'error');
+      }
+      state.db.categorias = state.db.categorias.filter(x => x.id !== id);
+      saveData();
+      toast('Categoría eliminada.', 'info');
+      render();
+    }
+
+    // =========================================================================
+    // LAYOUT PRINCIPAL & RENDERIZADO
+    // =========================================================================
     function renderMainLayout(content) {
       const r = state.route;
-      const admin = isAdmin();
+      const isAdmin = state.auth.rol === 'administrador';
+
       const navBtn = (route, label, icon, active) => `
-        <button onclick="navigate('${route}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'}">
+        <button onclick="navigate('${route}')"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'}">
           ${icon}<span>${label}</span>
-        </button>`;
+        </button>
+      `;
 
       return `
         <div class="min-h-screen flex bg-slate-50">
           ${state.sidebarOpen ? `<div onclick="state.sidebarOpen=false; render();" class="no-print fixed inset-0 bg-slate-900/50 z-30 lg:hidden"></div>` : ''}
-          <aside class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-white flex flex-col transition-transform ${state.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}">
+
+          <aside class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-slate-900 text-white flex flex-col transition-transform duration-200 ${state.sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}">
             <div class="px-5 py-5 flex items-center justify-between border-b border-slate-800">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-400/30 flex items-center justify-center">${Icons.shield}</div>
-                <div class="leading-tight"><div class="text-sm font-bold">Médicos Auditores</div><div class="text-[11px] text-slate-400">Supabase conectado</div></div>
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-400/30 flex items-center justify-center shrink-0">
+                  ${Icons.shield}
+                </div>
+                <div class="leading-tight">
+                  <div class="text-sm font-bold tracking-tight">Médicos Auditores</div>
+                  <div class="text-[11px] text-slate-400">${state.auth.useSupabase ? 'Supabase conectado' : 'Modo demo local'}</div>
+                </div>
               </div>
-              <button onclick="state.sidebarOpen=false; render();" class="lg:hidden p-1 text-slate-400">${Icons.x}</button>
+              <button onclick="state.sidebarOpen=false; render();" class="lg:hidden p-1 text-slate-400 hover:text-white">${Icons.x}</button>
             </div>
+
             <nav class="flex-1 p-3.5 space-y-1 overflow-y-auto">
               <div class="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Principal</div>
-              ${admin ? navBtn('/panel', 'Panel Principal', Icons.dashboard, r === '/panel') : ''}
-              ${admin ? navBtn('/medicos', 'Padrón de Médicos', Icons.users, r === '/medicos' || r.startsWith('/medicos/')) : ''}
+              ${navBtn('/panel', 'Panel Principal', Icons.dashboard, r === '/panel')}
+              ${navBtn('/medicos', 'Padrón de Médicos', Icons.users, r === '/medicos' || r.startsWith('/medicos/'))}
               ${navBtn('/mi-ficha', 'Mi Ficha', Icons.user, r === '/mi-ficha')}
-              ${admin ? `
+
+              ${isAdmin ? `
                 <div class="px-3 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Administración</div>
                 ${navBtn('/admin/usuarios', 'Usuarios', Icons.key, r === '/admin/usuarios')}
                 ${navBtn('/admin/dependencias', 'Dependencias', Icons.building, r === '/admin/dependencias')}
                 ${navBtn('/admin/catalogos', 'Catálogos', Icons.tag, r === '/admin/catalogos')}
               ` : ''}
             </nav>
+
             <div class="p-3.5 border-t border-slate-800">
-              <button onclick="logout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-rose-500/15 hover:text-rose-300">${Icons.logout}<span>Cerrar sesión</span></button>
+              <button onclick="logout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-rose-500/15 hover:text-rose-300 transition">
+                ${Icons.logout}<span>Cerrar sesión</span>
+              </button>
             </div>
           </aside>
+
           <div class="flex-1 flex flex-col min-w-0">
-            <header class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between">
+            <header class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
               <div class="flex items-center gap-3">
-                <button onclick="state.sidebarOpen=true; render();" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600">${Icons.menu}</button>
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${admin ? 'bg-slate-900 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
-                  ${admin ? 'Administrador' : 'Médico Auditor'}
-                </span>
+                <button onclick="state.sidebarOpen=true; render();" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100">${Icons.menu}</button>
+                <span class="hidden sm:inline-block text-xs font-medium text-slate-500">Rol activo:</span>
+                <select onchange="switchRole(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                  <option value="administrador" ${state.auth.rol === 'administrador' ? 'selected' : ''}>Administrador</option>
+                  <option value="medico" ${state.auth.rol === 'medico' ? 'selected' : ''}>Médico Auditor</option>
+                </select>
               </div>
+
               <div class="flex items-center gap-3">
-                <div class="text-right hidden sm:block"><div class="text-sm font-semibold text-slate-900 leading-tight">${state.auth.usuarioNombre}</div><div class="text-xs text-slate-500">${state.auth.usuarioEmail}</div></div>
-                <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center">${initials(state.auth.usuarioNombre, '')}</div>
+                <div class="text-right hidden sm:block">
+                  <div class="text-sm font-semibold text-slate-900 leading-tight">${state.auth.usuarioNombre}</div>
+                  <div class="text-xs text-slate-500">${state.auth.usuarioEmail}</div>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  ${initials(state.auth.usuarioNombre, '')}
+                </div>
               </div>
             </header>
-            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">${content}</main>
+
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+              ${content}
+            </main>
           </div>
-        </div>`;
+        </div>
+      `;
     }
 
     function render() {
       const app = document.getElementById('app');
-      if (!state.auth.loggedIn || state.route === '/login') { app.innerHTML = renderLogin(); return; }
-      if (state.route === '/recuperar') { app.innerHTML = renderRecuperar(); return; }
+      if (!state.auth.loggedIn || state.route === '/login') {
+        app.innerHTML = renderLogin();
+        return;
+      }
+      if (state.route === '/recuperar') {
+        app.innerHTML = renderRecuperar();
+        return;
+      }
 
       let content = '';
-      if (!isAdmin()) {
-        content = renderFichaDetalle(state.auth.medicoId);
-      } else {
-        if (state.route === '/panel') content = renderPanel();
-        else if (state.route === '/medicos') content = renderPadron();
-        else if (state.route === '/medicos/nuevo') content = renderNuevaFicha();
-        else if (state.route === '/mi-ficha') content = renderFichaDetalle(state.auth.medicoId);
-        else if (state.route.startsWith('/medicos/')) content = renderFichaDetalle(state.selectedMedicoId);
-        else if (state.route === '/admin/usuarios') content = renderAdminUsuarios();
-        else if (state.route === '/admin/dependencias') content = renderAdminDependencias();
-        else if (state.route === '/admin/catalogos') content = renderAdminCatalogos();
-        else content = renderPanel();
-      }
+      if (state.route === '/panel') content = renderPanel();
+      else if (state.route === '/medicos') content = renderPadron();
+      else if (state.route === '/medicos/nuevo') content = renderNuevaFicha();
+      else if (state.route === '/mi-ficha') content = renderFichaDetalle(state.auth.medicoId);
+      else if (state.route.startsWith('/medicos/')) content = renderFichaDetalle(state.selectedMedicoId);
+      else if (state.route === '/admin/usuarios') content = renderAdminUsuarios();
+      else if (state.route === '/admin/dependencias') content = renderAdminDependencias();
+      else if (state.route === '/admin/catalogos') content = renderAdminCatalogos();
+      else content = renderPanel();
+
       app.innerHTML = renderMainLayout(content);
     }
 
+    // =========================================================================
+    // INICIALIZACIÓN CON SESIÓN DE SUPABASE
+    // =========================================================================
     async function initApp() {
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (session?.user) {
-          const { data: perfil } = await sb.from('usuarios_portal').select('*').eq('auth_user_id', session.user.id).maybeSingle();
-          state.auth = {
-            loggedIn: true, useSupabase: true,
-            usuarioEmail: session.user.email,
-            usuarioNombre: perfil?.nombre || session.user.email,
-            rol: perfil?.rol || 'medico',
-            medicoId: perfil?.medico_id || null
-          };
-          state.route = isAdmin() ? '/panel' : '/mi-ficha';
+          const { data: perfil } = await sb
+            .from('usuarios_portal')
+            .select('*')
+            .eq('auth_user_id', session.user.id)
+            .maybeSingle();
+
+          state.auth.loggedIn = true;
+          state.auth.useSupabase = true;
+          state.auth.usuarioEmail = session.user.email;
+          state.auth.usuarioNombre = perfil?.nombre || session.user.email;
+          state.auth.rol = perfil?.rol || 'medico';
+          state.auth.medicoId = perfil?.medico_id || null;
+          state.route = state.auth.rol === 'administrador' ? '/panel' : '/mi-ficha';
           await syncFromSupabase();
           return;
         }
-      } catch (err) { console.warn(err); }
+      } catch (err) {
+        console.warn('No se pudo verificar sesión de Supabase:', err);
+      }
       render();
     }
 
